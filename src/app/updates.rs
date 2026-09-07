@@ -15,6 +15,8 @@ use windows::Win32::Networking::WinHttp::{
     WINHTTP_OPEN_REQUEST_FLAGS, WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_QUERY_STATUS_CODE,
 };
 
+use super::menu_utils::encode_wide;
+
 const LATEST_RELEASE_ENDPOINT: &str =
     "https://api.github.com/repos/gvastethecreator/panopticon/releases/latest";
 const RELEASES_ENDPOINT: &str = "https://api.github.com/repos/gvastethecreator/panopticon/releases";
@@ -160,11 +162,6 @@ fn ensure_update_check_current(generation: u64) -> Result<(), String> {
     }
 }
 
-/// Convert a Rust string to a null-terminated wide-string buffer.
-fn to_wide(s: &str) -> Vec<u16> {
-    s.encode_utf16().chain(Some(0)).collect()
-}
-
 /// RAII guard for `WinHTTP` HINTERNET handles (raw `*mut std::ffi::c_void`).
 struct HttpHandle(*mut std::ffi::c_void);
 
@@ -185,9 +182,9 @@ impl Drop for HttpHandle {
 fn http_get(url: &str, user_agent: &str) -> Result<String, String> {
     let (host, path, is_https) = parse_url(url)?;
 
-    let user_agent_wide = to_wide(user_agent);
-    let host_wide = to_wide(&host);
-    let path_wide = to_wide(&path);
+    let user_agent_wide = encode_wide(user_agent);
+    let host_wide = encode_wide(&host);
+    let path_wide = encode_wide(&path);
 
     // SAFETY: WinHTTP APIs are thread-safe; we synchronously open, request, read, and close.
     unsafe {
