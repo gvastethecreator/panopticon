@@ -15,38 +15,36 @@ const ACTIVE_UI_TICK_INTERVAL_MS: u64 = 16;
 const IDLE_UI_TICK_INTERVAL_MS: u64 = 32;
 const HIDDEN_UI_TICK_INTERVAL_MS: u64 = 64;
 
-#[derive(Clone)]
-pub(crate) struct UiPerfCounters {
-    ticks: Rc<Cell<u16>>,
-    action_batches: Rc<Cell<u16>>,
-    recompute_resize: Rc<Cell<u16>>,
-    recompute_refresh: Rc<Cell<u16>>,
-    dwm_syncs: Rc<Cell<u16>>,
-    report_started_at: Rc<Cell<Instant>>,
+struct UiPerfCounters {
+    ticks: Cell<u16>,
+    action_batches: Cell<u16>,
+    recompute_resize: Cell<u16>,
+    recompute_refresh: Cell<u16>,
+    dwm_syncs: Cell<u16>,
+    report_started_at: Cell<Instant>,
 }
 
 impl UiPerfCounters {
     fn new() -> Self {
         Self {
-            ticks: Rc::new(Cell::new(0u16)),
-            action_batches: Rc::new(Cell::new(0u16)),
-            recompute_resize: Rc::new(Cell::new(0u16)),
-            recompute_refresh: Rc::new(Cell::new(0u16)),
-            dwm_syncs: Rc::new(Cell::new(0u16)),
-            report_started_at: Rc::new(Cell::new(Instant::now())),
+            ticks: Cell::new(0u16),
+            action_batches: Cell::new(0u16),
+            recompute_resize: Cell::new(0u16),
+            recompute_refresh: Cell::new(0u16),
+            dwm_syncs: Cell::new(0u16),
+            report_started_at: Cell::new(Instant::now()),
         }
     }
 }
 
-#[derive(Clone)]
-pub(crate) struct UiTickState {
-    pub(crate) native_init_retry_timer: Rc<Timer>,
-    pub(crate) refresh_timer: Rc<Timer>,
-    pub(crate) floating_size_sync_timer: Rc<Timer>,
-    pub(crate) last_refresh_interval_ms: Rc<Cell<u32>>,
-    pub(crate) refresh_recompute_pending: Rc<Cell<bool>>,
-    pub(crate) last_dwm_sync: Rc<Cell<Option<Instant>>>,
-    pub(crate) last_viewport: Rc<Cell<Option<(f32, f32)>>>,
+struct UiTickState {
+    native_init_retry_timer: Timer,
+    refresh_timer: Rc<Timer>,
+    floating_size_sync_timer: Timer,
+    last_refresh_interval_ms: Cell<u32>,
+    refresh_recompute_pending: Rc<Cell<bool>>,
+    last_dwm_sync: Cell<Option<Instant>>,
+    last_viewport: Cell<Option<(f32, f32)>>,
     perf_counters: UiPerfCounters,
 }
 
@@ -57,13 +55,13 @@ impl UiTickState {
         initial_refresh_interval_ms: u32,
     ) -> Self {
         Self {
-            native_init_retry_timer: Rc::new(Timer::default()),
+            native_init_retry_timer: Timer::default(),
             refresh_timer: refresh_timer.clone(),
-            floating_size_sync_timer: Rc::new(Timer::default()),
-            last_refresh_interval_ms: Rc::new(Cell::new(initial_refresh_interval_ms)),
+            floating_size_sync_timer: Timer::default(),
+            last_refresh_interval_ms: Cell::new(initial_refresh_interval_ms),
             refresh_recompute_pending: refresh_recompute_pending.clone(),
-            last_dwm_sync: Rc::new(Cell::new(None)),
-            last_viewport: Rc::new(Cell::new(None::<(f32, f32)>)),
+            last_dwm_sync: Cell::new(None),
+            last_viewport: Cell::new(None),
             perf_counters: UiPerfCounters::new(),
         }
     }
@@ -164,59 +162,43 @@ fn start_ui_timer(
         initial_refresh_interval_ms,
     );
 
-    let ui_timer = Rc::new(Timer::default());
-    schedule_ui_tick(
-        &ui_timer,
-        state,
-        &main_window.as_weak(),
-        &tick_state,
-        Duration::ZERO,
-    );
-    ui_timer
+    let state = state.clone();
+    let weak = main_window.as_weak();
+    start_adaptive_timer(move || run_ui_tick(&state, &weak, &tick_state).map(Duration::from_millis))
 }
 
-fn schedule_ui_tick(
-    timer: &Rc<Timer>,
-    state: &Rc<RefCell<AppState>>,
-    weak: &slint::Weak<MainWindow>,
-    tick_state: &UiTickState,
-    delay: Duration,
-) {
-    timer.start(TimerMode::SingleShot, delay, {
-        let timer = timer.clone();
-        let state = state.clone();
-        let weak = weak.clone();
-        let tick_state = tick_state.clone();
-        move || {
-            let next_interval_ms = run_ui_tick(&state, &weak, &tick_state);
-            schedule_ui_tick(
-                &timer,
-                &state,
-                &weak,
-                &tick_state,
-                Duration::from_millis(next_interval_ms),
-            );
+/// Reuse one callback, waiting the requested interval after each tick finishes.
+/// Returning `None` stops scheduling. Only the caller owns the timer.
+fn start_adaptive_timer(mut tick: impl FnMut() -> Option<Duration> + 'static) -> Rc<Timer> {
+    let timer = Rc::new(Timer::default());
+    let weak_timer = Rc::downgrade(&timer);
+    timer.start(TimerMode::SingleShot, Duration::ZERO, move || {
+        let Some(interval) = tick() else {
+            return;
+        };
+        if let Some(timer) = weak_timer.upgrade() {
+            timer.set_interval(interval);
+            timer.restart();
         }
     });
+    timer
 }
 
 fn run_ui_tick(
     state: &Rc<RefCell<AppState>>,
     weak: &slint::Weak<MainWindow>,
     tick_state: &UiTickState,
-) -> u64 {
+) -> Option<u64> {
     use super::tick_phases::{
         advance_theme_animation, advance_window_animation, compute_activity_flags, decide_dwm_sync,
         detect_resize, detect_viewport_change, drain_actions, poll_update_check, reconcile_refresh,
         sync_dwm, try_native_init,
     };
 
-    let Some(win) = weak.upgrade() else {
-        return HIDDEN_UI_TICK_INTERVAL_MS;
-    };
+    let win = weak.upgrade()?;
 
     if try_native_init(state, weak, &win, &tick_state.native_init_retry_timer) {
-        return ACTIVE_UI_TICK_INTERVAL_MS;
+        return Some(ACTIVE_UI_TICK_INTERVAL_MS);
     }
 
     maybe_reconfigure_refresh_timer(state, tick_state);
@@ -225,7 +207,7 @@ fn run_ui_tick(
     let had_actions = drain_actions(state, &win);
 
     if !host_window_is_visible(state) {
-        return HIDDEN_UI_TICK_INTERVAL_MS;
+        return Some(HIDDEN_UI_TICK_INTERVAL_MS);
     }
 
     let recomputed_from_resize = detect_resize(state, &win, &tick_state.floating_size_sync_timer);
@@ -271,7 +253,7 @@ fn run_ui_tick(
         record_perf_tick(&tick_state.perf_counters, tick_signals);
     }
 
-    next_ui_tick_interval_ms(effects)
+    Some(next_ui_tick_interval_ms(effects))
 }
 
 const fn next_ui_tick_interval_ms(effects: TickEffects) -> u64 {
@@ -407,9 +389,46 @@ fn host_window_is_visible(state: &Rc<RefCell<AppState>>) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
+    use std::rc::Rc;
+    use std::time::Duration;
+
     use super::{
-        next_ui_tick_interval_ms, TickEffects, ACTIVE_UI_TICK_INTERVAL_MS, IDLE_UI_TICK_INTERVAL_MS,
+        next_ui_tick_interval_ms, start_adaptive_timer, TickEffects, ACTIVE_UI_TICK_INTERVAL_MS,
+        IDLE_UI_TICK_INTERVAL_MS,
     };
+
+    #[test]
+    fn adaptive_timer_drop_releases_pending_callback() {
+        let state = Rc::new(Cell::new(0));
+        let weak_state = Rc::downgrade(&state);
+        let timer = start_adaptive_timer(move || Some(Duration::from_millis(state.get())));
+
+        assert!(weak_state.upgrade().is_some());
+        drop(timer);
+        assert!(weak_state.upgrade().is_none());
+    }
+
+    #[test]
+    fn adaptive_timer_reuses_callback_and_stops_on_none() {
+        let calls = Rc::new(Cell::new(0));
+        let observed = calls.clone();
+        let timer = start_adaptive_timer(move || {
+            calls.set(calls.get() + 1);
+            (calls.get() < 2).then_some(Duration::ZERO)
+        });
+
+        slint::platform::update_timers_and_animations();
+        assert_eq!(observed.get(), 1);
+        assert!(timer.running());
+
+        slint::platform::update_timers_and_animations();
+        assert_eq!(observed.get(), 2);
+        assert!(!timer.running());
+
+        slint::platform::update_timers_and_animations();
+        assert_eq!(observed.get(), 2);
+    }
 
     #[test]
     fn ui_tick_interval_is_fast_only_while_work_is_active() {

@@ -24,21 +24,16 @@ pub(crate) fn refresh_windows(state: &Rc<RefCell<AppState>>) -> bool {
         IsWindowVisible(host_hwnd).as_bool()
     };
 
-    state.window_collection.catalog.refresh();
-    let labels: Vec<(String, String)> = state
-        .window_collection
-        .catalog
-        .windows()
-        .iter()
-        .map(|window| (window.app_id.clone(), window.app_label().to_owned()))
-        .collect();
-    for (app_id, label) in labels {
-        state.settings.refresh_app_label(&app_id, &label);
+    let AppState {
+        window_collection,
+        settings,
+        ..
+    } = &mut *state;
+    window_collection.catalog.refresh();
+    for window in window_collection.catalog.windows() {
+        settings.refresh_app_label(&window.app_id, window.app_label());
     }
-    let discovered = prepare_discovered_windows(
-        state.window_collection.catalog.windows(),
-        state.settings.persisted(),
-    );
+    let discovered = prepare_discovered_windows(window_collection.catalog.windows(), settings);
 
     let outcome = reconcile_managed_windows(&mut state.window_collection.windows, discovered);
     for app_id in &outcome.icon_invalidations {
@@ -58,27 +53,15 @@ fn prepare_discovered_windows(
     discovered_all: &[WindowInfo],
     settings: &AppSettings,
 ) -> Vec<WindowInfo> {
-    let monitor_filter = settings.active_monitor_filter.clone();
-    let tag_filter = settings.active_tag_filter.clone();
-    let app_filter = settings.active_app_filter.clone();
+    let monitor_filter = settings.active_monitor_filter.as_deref();
+    let tag_filter = settings.active_tag_filter.as_deref();
+    let app_filter = settings.active_app_filter.as_deref();
 
     let mut discovered: Vec<WindowInfo> = discovered_all
         .iter()
-        .filter(|window| {
-            monitor_filter
-                .as_deref()
-                .is_none_or(|monitor| window.monitor_name == monitor)
-        })
-        .filter(|window| {
-            tag_filter
-                .as_deref()
-                .is_none_or(|tag| settings.app_has_tag(&window.app_id, tag))
-        })
-        .filter(|window| {
-            app_filter
-                .as_deref()
-                .is_none_or(|app_id| window.app_id == app_id)
-        })
+        .filter(|window| monitor_filter.is_none_or(|monitor| window.monitor_name == monitor))
+        .filter(|window| tag_filter.is_none_or(|tag| settings.app_has_tag(&window.app_id, tag)))
+        .filter(|window| app_filter.is_none_or(|app_id| window.app_id == app_id))
         .filter(|window| !settings.is_hidden(&window.app_id))
         .cloned()
         .collect();

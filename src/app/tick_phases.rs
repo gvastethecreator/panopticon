@@ -63,7 +63,7 @@ pub(crate) fn try_native_init(
     state: &Rc<RefCell<AppState>>,
     weak: &slint::Weak<MainWindow>,
     win: &MainWindow,
-    native_init_retry_timer: &Rc<Timer>,
+    native_init_retry_timer: &Timer,
 ) -> bool {
     if !state.borrow().shell.hwnd.0.is_null() {
         return false;
@@ -111,7 +111,7 @@ pub(crate) fn drain_actions(state: &Rc<RefCell<AppState>>, win: &MainWindow) -> 
 pub(crate) fn detect_resize(
     state: &Rc<RefCell<AppState>>,
     win: &MainWindow,
-    floating_size_sync_timer: &Rc<Timer>,
+    floating_size_sync_timer: &Timer,
 ) -> bool {
     let phys_size = win.window().size();
     let scale = win.window().scale_factor();
@@ -230,7 +230,7 @@ pub(crate) fn sync_dwm(state: &Rc<RefCell<AppState>>, win: &MainWindow, should_s
 fn schedule_native_runtime_retry(
     state: &Rc<RefCell<AppState>>,
     weak: &slint::Weak<MainWindow>,
-    native_init_retry_timer: &Rc<Timer>,
+    native_init_retry_timer: &Timer,
     win: &MainWindow,
 ) {
     if native_init_retry_timer.running()

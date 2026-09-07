@@ -127,6 +127,17 @@ Panopticon is local and relatively direct. The runtime is built around four pill
 
 There is no backend, web API, remote persistence, or external service dependency.
 
+The runtime owns the UI timer and its tick state. One callback reschedules itself
+through a weak timer reference, waiting 16 ms during activity, 32 ms while idle,
+or 64 ms while hidden after the previous tick finishes. Dropping the timer releases
+its callback; losing the main window stops further ticks.
+
+Window reconciliation keeps preview state and the existing vector intact when
+discovery is unchanged. On changes, one handle lookup moves surviving windows into
+discovery order without sorting or cloning their metadata. Removed windows release
+their preview resources. Discovered labels and active filters are borrowed during
+refresh rather than copied into temporary strings.
+
 ## Documentation map
 
 | Document | Read it when you need... |

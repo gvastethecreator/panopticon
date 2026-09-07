@@ -1,6 +1,6 @@
 //! Pure reconciliation between discovered `WindowInfo` values and `ManagedWindow` state.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use panopticon::window_enum::WindowInfo;
 
@@ -23,79 +23,47 @@ pub(crate) fn reconcile_managed_windows(
     windows: &mut Vec<ManagedWindow>,
     discovered: Vec<WindowInfo>,
 ) -> ReconcileOutcome {
-    let discovered_map: HashMap<isize, WindowInfo> = discovered
-        .iter()
-        .map(|window| (window.hwnd.0 as isize, window.clone()))
-        .collect();
-    let discovered_hwnds: HashSet<isize> = discovered_map.keys().copied().collect();
-    let discovered_order: HashMap<isize, usize> = discovered
-        .iter()
+    if windows.len() == discovered.len()
+        && windows.iter().zip(&discovered).all(|(managed, fresh)| {
+            managed.info.hwnd == fresh.hwnd && !window_metadata_changed(&managed.info, fresh)
+        })
+    {
+        return ReconcileOutcome::default();
+    }
+
+    let mut previous: HashMap<_, _> = windows
+        .drain(..)
         .enumerate()
-        .map(|(index, window)| (window.hwnd.0 as isize, index))
+        .map(|(index, managed)| (managed.info.hwnd.0 as isize, (index, managed)))
         .collect();
+    let mut outcome = ReconcileOutcome::default();
 
-    let previous_len = windows.len();
-    windows
-        .retain(|managed_window| discovered_hwnds.contains(&(managed_window.info.hwnd.0 as isize)));
-
-    let mut outcome = ReconcileOutcome {
-        removed: previous_len.saturating_sub(windows.len()),
-        ..ReconcileOutcome::default()
-    };
-
-    for managed_window in windows.iter_mut() {
-        let Some(fresh) = discovered_map.get(&(managed_window.info.hwnd.0 as isize)) else {
-            continue;
-        };
-        if !window_metadata_changed(&managed_window.info, fresh) {
-            continue;
-        }
-
-        if should_reset_cached_icon(&managed_window.info, fresh) {
-            let previous_app_id = managed_window.info.app_id.clone();
-            push_unique(&mut outcome.icon_invalidations, previous_app_id.clone());
-            if fresh.app_id != previous_app_id {
-                push_unique(&mut outcome.icon_invalidations, fresh.app_id.clone());
+    for (index, fresh) in discovered.into_iter().enumerate() {
+        let managed = if let Some((previous_index, mut managed)) =
+            previous.remove(&(fresh.hwnd.0 as isize))
+        {
+            outcome.changed |= previous_index != index;
+            if window_metadata_changed(&managed.info, &fresh) {
+                if should_reset_cached_icon(&managed.info, &fresh) {
+                    push_unique(&mut outcome.icon_invalidations, managed.info.app_id.clone());
+                    if fresh.app_id != managed.info.app_id {
+                        push_unique(&mut outcome.icon_invalidations, fresh.app_id.clone());
+                    }
+                    managed.invalidate_cached_icon();
+                }
+                managed.info = fresh;
+                outcome.metadata_updated += 1;
             }
-            managed_window.invalidate_cached_icon();
-        }
-
-        managed_window.info = fresh.clone();
-        outcome.metadata_updated += 1;
+            managed
+        } else {
+            outcome.added += 1;
+            new_managed_window(fresh)
+        };
+        windows.push(managed);
     }
 
-    let existing: HashSet<isize> = windows
-        .iter()
-        .map(|managed_window| managed_window.info.hwnd.0 as isize)
-        .collect();
-
-    for info in discovered {
-        if existing.contains(&(info.hwnd.0 as isize)) {
-            continue;
-        }
-        windows.push(new_managed_window(info));
-        outcome.added += 1;
-    }
-
-    let order_before: Vec<isize> = windows
-        .iter()
-        .map(|managed_window| managed_window.info.hwnd.0 as isize)
-        .collect();
-    windows.sort_by_key(|managed_window| {
-        discovered_order
-            .get(&(managed_window.info.hwnd.0 as isize))
-            .copied()
-            .unwrap_or(usize::MAX)
-    });
-    let order_after: Vec<isize> = windows
-        .iter()
-        .map(|managed_window| managed_window.info.hwnd.0 as isize)
-        .collect();
-
-    outcome.changed = outcome.removed > 0
-        || outcome.added > 0
-        || outcome.metadata_updated > 0
-        || order_before != order_after;
+    outcome.removed = previous.len();
+    outcome.changed |= outcome.removed > 0 || outcome.added > 0 || outcome.metadata_updated > 0;
     outcome
 }
 
@@ -236,6 +204,7 @@ mod tests {
             "AlphaClass",
             "DISPLAY1",
         ))];
+        windows[0].preview.cached_icon = Some(slint::Image::default());
 
         let outcome = reconcile_managed_windows(
             &mut windows,
@@ -258,7 +227,7 @@ mod tests {
     }
 
     #[test]
-    fn reconcile_reports_unchanged_for_equivalent_discovery() {
+    fn reconcile_preserves_runtime_state_for_unchanged_and_reordered_discovery() {
         let info = window_info(
             1,
             "Alpha",
@@ -268,11 +237,42 @@ mod tests {
             "AlphaClass",
             "DISPLAY1",
         );
-        let mut windows = vec![new_managed_window(info.clone())];
+        let mut second = info.clone();
+        second.hwnd = HWND(2 as *mut c_void);
+        let mut windows = vec![
+            new_managed_window(info.clone()),
+            new_managed_window(second.clone()),
+        ];
+        let destination = RECT {
+            left: 10,
+            top: 20,
+            right: 200,
+            bottom: 100,
+        };
+        windows[0].target_rect = destination;
+        windows[0].preview.last_thumb_dest = Some(destination);
+        windows[0].preview.cached_icon = Some(slint::Image::default());
 
-        let outcome = reconcile_managed_windows(&mut windows, vec![info]);
+        let outcome = reconcile_managed_windows(&mut windows, vec![info.clone(), second.clone()]);
 
         assert!(!outcome.changed);
         assert_eq!(outcome, ReconcileOutcome::default());
+        assert_eq!(windows[0].target_rect, destination);
+        assert!(windows[0].preview.cached_icon.is_some());
+
+        let outcome = reconcile_managed_windows(&mut windows, vec![second, info]);
+
+        assert_eq!(
+            outcome,
+            ReconcileOutcome {
+                changed: true,
+                ..ReconcileOutcome::default()
+            }
+        );
+        assert_eq!(windows[0].info.hwnd.0 as usize, 2);
+        assert_eq!(windows[1].info.hwnd.0 as usize, 1);
+        assert_eq!(windows[1].target_rect, destination);
+        assert_eq!(windows[1].preview.last_thumb_dest, Some(destination));
+        assert!(windows[1].preview.cached_icon.is_some());
     }
 }

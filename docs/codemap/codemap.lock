@@ -1,7 +1,7 @@
 {
-  "source_commit": "228fdfe8cba63aed14c8fe00b65f20c8c98c2dcb",
+  "source_commit": "0ad0595e9cdc0b6ed57646ca8100566848e02ea7",
   "working_tree_dirty": true,
-  "generated_at": "2026-08-29T02:54:13Z",
+  "generated_at": "2026-09-07T01:53:29Z",
   "scanned_scope": [
     "."
   ],
@@ -35,13 +35,13 @@
       "id": ".",
       "path": ".",
       "file_count": 16,
-      "fingerprint": "cc4f7ceebce254112ba2334c142dc3c75baa81a262d11890791372da031beb9a"
+      "fingerprint": "4da8ecdfc8c95402da22c4852d40060fa1119d11b97a728de55811eb52c8c096"
     },
     {
       "id": ".github",
       "path": ".github",
-      "file_count": 11,
-      "fingerprint": "d79c97835f094a85b6a0ee2fff13dbd942474569888410e866a2ddbeddc4c5e3"
+      "file_count": 13,
+      "fingerprint": "967ffbb06bce8da342ec2ca73ec87da5ad646f74d00779d623b1efeb01b2c7b9"
     },
     {
       "id": "assets",
@@ -52,8 +52,8 @@
     {
       "id": "docs",
       "path": "docs",
-      "file_count": 27,
-      "fingerprint": "bd0374e423ec3a22443c1a5d96aaeeb7d25647f02e6d1d4ba6a132d315e07223"
+      "file_count": 13,
+      "fingerprint": "a52bad42caaf0c0d5c70932576e2c009d5db07f770fcbdcfcda567f2fe9e909c"
     },
     {
       "id": "installer",
@@ -62,10 +62,22 @@
       "fingerprint": "403acc36ddb5422680164cfb387b6119451d250d7bf14c0f36e64b16b8cdca0b"
     },
     {
+      "id": "packaging",
+      "path": "packaging",
+      "file_count": 2,
+      "fingerprint": "5993820412dbbd33008ca62e507f531485168e428b4fcc0766b10fc6751c73db"
+    },
+    {
+      "id": "scripts",
+      "path": "scripts",
+      "file_count": 4,
+      "fingerprint": "514a26ac36a788a343032f4746c9ddec54102ea0bc10b9222e225005309c4bc2"
+    },
+    {
       "id": "src",
       "path": "src",
-      "file_count": 84,
-      "fingerprint": "bc4e2199533121fd95af2c548cf264c718cb3f2d14b14667c3959c895523d4e2"
+      "file_count": 85,
+      "fingerprint": "b521d765f98b95160f6a84cd6a7cefa69daaac670b437158b39cb8cf9b5c1a1b"
     },
     {
       "id": "tests",

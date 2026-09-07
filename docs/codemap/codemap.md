@@ -1,7 +1,7 @@
 # Code map · panopticon
 
-generated: 2026-08-29T02:54:13Z
-commit: 228fdfe8cba6
+generated: 2026-09-07T01:53:29Z
+commit: 0ad0595e9cdc
 scope: .
 
 counts: 20 nodes · 46 edges · 0 flows · 0 unknown
