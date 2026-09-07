@@ -93,7 +93,7 @@ pub(crate) fn sync_floating_window_size_with_resize(
     state: &Rc<RefCell<AppState>>,
     logical_w: i32,
     logical_h: i32,
-    size_sync_timer: &Rc<Timer>,
+    size_sync_timer: &Timer,
 ) {
     let Ok(width) = u32::try_from(logical_w) else {
         return;
