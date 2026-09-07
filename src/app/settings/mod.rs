@@ -1,9 +1,4 @@
 //! Settings window data binding and pure helpers.
-//!
-//! Extracted incrementally from `secondary_windows/` using the
-//! strangler-fig pattern: each function is moved here, the old
-//! location becomes a thin re-export, and once all callers are
-//! migrated the re-export is removed.
 
 pub mod app_rules_sync;
 pub mod apply_effects;

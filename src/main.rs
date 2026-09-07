@@ -13,8 +13,6 @@
 mod app;
 mod state;
 
-// Re-export all public state types and thread-locals so that `crate::AppState`,
-// `crate::UI_STATE`, etc. continue to resolve without changing every consumer.
 pub(crate) use state::*;
 
 use app::cli::{cli_usage, parse_startup_args};
