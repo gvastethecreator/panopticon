@@ -6,7 +6,7 @@ Compile, run, and complete a first session of Panopticon.
 
 - Windows 10 or Windows 11 (64-bit)
 - DWM enabled
-- Rust toolchain from the pinned `rust-toolchain.toml` file
+- Rust 1.100.1 from the pinned `rust-toolchain.toml` file
 - A real desktop with user windows open so Panopticon has something to display
 
 ## Cloning and running
@@ -73,7 +73,7 @@ If there are no candidate windows, the UI shows an empty state.
 4. Hide an application from the layout, then restore it from the tray.
 5. Create a tag from an application.
 6. Open `Settings` with `O` and review filters, theme, background options, shortcuts, and workspaces. Click the sidebar mascot to open About and check update status.
-7. Try `T` to toggle between themes.
+7. Press `T` for the next theme, or `Shift`+`T` for the previous one.
 8. Press `F1` while the dashboard is focused to open the About window.
 9. If you use `Row` or `Column`, scroll with the wheel or middle-button drag.
 
@@ -118,6 +118,8 @@ These are the default bindings shipped by Panopticon today. You can edit the das
 %APPDATA%\Panopticon\workspaces\<workspace>.toml
 ```
 
+Each file has a companion `.toml.lock`. Leave that lock in place while Panopticon is running. The last completed save wins.
+
 ### Logs
 
 ```text
@@ -133,18 +135,18 @@ assets/themes.json
 
 ## Local development
 
-The most useful checks during day-to-day work are:
+Use `cargo check --locked` for a fast compile. Before you open a PR, run the full gate:
 
 ```bash
-cargo check --locked
-cargo test --all-targets --locked
-cargo clippy --all-targets --locked -- -D warnings -W clippy::pedantic
 cargo fmt -- --check
+cargo clippy --all-targets --locked -- -D warnings -W clippy::pedantic
+cargo test --all-targets --locked
 cargo build --release --locked
 cargo doc --no-deps --locked
+cargo audit
 ```
 
-Use `just ci` to run the full local gate when `just` and `cargo-audit` are installed.
+`just ci` runs that same gate when `just` and `cargo-audit` are installed. Clippy already compiles every target.
 
 ## Common issues
 

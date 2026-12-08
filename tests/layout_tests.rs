@@ -61,22 +61,11 @@ fn all_layouts_return_empty_for_zero_windows() {
     }
 }
 
-// ── Single window ────────────────────────────────────────────
-
-#[test]
-fn all_layouts_return_one_rect_for_single_window() {
-    let aspects = uniform_aspects(1);
-    for layout in ALL_LAYOUTS {
-        let rects = compute_layout(layout, area(1280, 720), 1, &aspects);
-        assert_eq!(rects.len(), 1, "{layout:?} should return exactly 1 rect");
-    }
-}
-
 // ── Correct count ────────────────────────────────────────────
 
 #[test]
 fn all_layouts_return_correct_count() {
-    for count in [2, 3, 5, 8, 13, 20] {
+    for count in [1, 2, 3, 5, 8, 13, 20] {
         let aspects = uniform_aspects(count);
         for layout in ALL_LAYOUTS {
             let rects = compute_layout(layout, area(1280, 720), count, &aspects);
@@ -155,7 +144,7 @@ fn aspect_ratio_handles_zero_height() {
 #[test]
 fn layout_labels_are_non_empty() {
     for layout in ALL_LAYOUTS {
-        assert!(!layout.label().is_empty(), "{layout:?} has empty label");
+        assert_ne!(layout.label(), "", "{layout:?} has empty label");
     }
 }
 

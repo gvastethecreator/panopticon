@@ -54,6 +54,8 @@ test_output.txt
 
 # ── Code-map staging (published maps remain tracked) ─────────
 /docs/codemap/.staging*/
+/docs/codemap/.review/
+/docs/codemap/.publisher.lock
 
 # ── Backup files from refactoring ────────────────────────────
 *.bak

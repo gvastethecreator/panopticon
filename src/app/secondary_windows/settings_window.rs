@@ -130,18 +130,15 @@ pub(crate) fn apply_settings_window_to_state(
             return;
         };
         let mut state_guard = state.borrow_mut();
-        let previous_settings = state_guard.settings.snapshot();
-
-        let mut next_settings = previous_settings.clone();
+        let mut next_settings = state_guard.settings.snapshot();
         crate::app::settings::ui::apply_settings_window_changes(
             settings_window,
             &mut next_settings,
         );
         apply_runtime_settings_window_changes(settings_window, &mut next_settings);
-        let Some(change) = state_guard.settings.replace_persisted(&next_settings) else {
+        let Some(effects) = state_guard.settings.replace_persisted(&next_settings) else {
             return;
         };
-        let effects = change.effects;
         let runtime_update = finalize_settings_change(&mut state_guard, effects);
 
         drop(state_guard);

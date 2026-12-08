@@ -73,11 +73,11 @@ pub(crate) fn replace_settings_snapshot(
 ) -> bool {
     let runtime_update = {
         let mut state = state.borrow_mut();
-        let Some(change) = state.settings.replace_persisted(next) else {
+        let Some(effects) = state.settings.replace_persisted(next) else {
             return false;
         };
 
-        finalize_settings_change(&mut state, change.effects)
+        finalize_settings_change(&mut state, effects)
     };
 
     apply_settings_runtime_update(state, weak, &runtime_update);
@@ -91,11 +91,11 @@ pub(crate) fn execute_settings_action(
 ) -> bool {
     let runtime_update = {
         let mut state = state.borrow_mut();
-        let Some(change) = state.settings.update_persisted(mutate) else {
+        let Some(effects) = state.settings.update_persisted(mutate) else {
             return false;
         };
 
-        finalize_settings_change(&mut state, change.effects)
+        finalize_settings_change(&mut state, effects)
     };
 
     apply_settings_runtime_update(state, weak, &runtime_update);

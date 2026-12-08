@@ -187,7 +187,7 @@ mod tests {
         assert_eq!(outcome.removed, 1);
         assert_eq!(outcome.added, 1);
         assert_eq!(outcome.metadata_updated, 1);
-        assert!(outcome.icon_invalidations.is_empty());
+        assert_eq!(outcome.icon_invalidations, Vec::<String>::new());
         assert_eq!(windows[0].info.hwnd.0 as isize, 2);
         assert_eq!(windows[0].info.title, "Beta renamed");
         assert_eq!(windows[1].info.hwnd.0 as isize, 3);

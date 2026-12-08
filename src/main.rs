@@ -26,6 +26,7 @@ use panopticon::settings::AppSettings;
 use panopticon::theme as theme_catalog;
 
 use std::cell::RefCell;
+use std::process::ExitCode;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -80,7 +81,7 @@ fn select_text_friendly_renderer() {
 #[cfg(not(target_os = "windows"))]
 fn select_text_friendly_renderer() {}
 
-fn main() {
+fn main() -> ExitCode {
     let _ = panopticon::i18n::set_locale(panopticon::i18n::Locale::English);
     let startup_args = match parse_startup_args() {
         Ok(startup_args) => startup_args,
@@ -95,11 +96,12 @@ fn main() {
         StartupArgs::PrintAndExit { message, stderr } => {
             if stderr {
                 eprintln!("{message}");
-            } else {
-                println!("{message}");
+                return ExitCode::FAILURE;
             }
+            println!("{message}");
         }
     }
+    ExitCode::SUCCESS
 }
 
 fn run_app(workspace: Option<String>) {

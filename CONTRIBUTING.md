@@ -13,8 +13,9 @@ Thanks for taking the time to contribute.
 git clone https://github.com/gvastethecreator/panopticon.git
 cd panopticon
 cargo check --locked
-cargo test --all-targets --locked
 ```
+
+`rust-toolchain.toml` pins Rust 1.100.1. `cargo check --locked` is the fast compile. The pull-request gate is below.
 
 ## Project rules
 
@@ -24,14 +25,14 @@ Before you open a PR, run:
 
 ```bash
 cargo fmt -- --check
-cargo check --locked
 cargo clippy --all-targets --locked -- -D warnings -W clippy::pedantic
 cargo test --all-targets --locked
 cargo build --release --locked
 cargo doc --no-deps --locked
+cargo audit
 ```
 
-The repository pins Rust in `rust-toolchain.toml`; use that toolchain for local checks. VS Code users can run the same workflow from `.vscode/tasks.json`, especially `♻️ CI`.
+The repository pins Rust in `rust-toolchain.toml`; use that toolchain for local checks. Clippy includes the compile check, so the full gate does not repeat `cargo check`. Install `cargo-audit` to run the dependency audit. VS Code users can run the same workflow from `.vscode/tasks.json`, especially `♻️ CI`.
 
 ### `unsafe`
 
@@ -53,7 +54,8 @@ If you change a user-visible feature:
 
 ## Important code areas
 
-- `src/main.rs`: window loop, input, repaint, runtime state.
+- `src/main.rs`: argument handling and application startup.
+- `src/app/runtime_loop.rs`: timers and window refresh scheduling.
 - `src/window_enum.rs`: window discovery and filtering.
 - `src/settings.rs`: TOML persistence, per-app rules, tags, and filters.
 - `src/app/tray.rs`: tray integration and menus.

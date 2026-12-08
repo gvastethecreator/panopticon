@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/gvastethecreator/panopticon/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/gvastethecreator/panopticon.svg?workflow=ci&branch=master&variant=secondary&size=xs" /></a>
   <a href="https://gvastethecreator.github.io/panopticon/"><img alt="Project site" src="https://shieldcn.dev/badge/site-pages-bd321f.svg?logo=githubpages&variant=branded&size=xs" /></a>
-  <a href="https://rustup.rs/"><img alt="Rust 1.96" src="https://shieldcn.dev/badge/Rust-1.96-000000.svg?logo=rust&variant=branded&size=xs" /></a>
+  <a href="https://rustup.rs/"><img alt="Rust 1.100" src="https://shieldcn.dev/badge/Rust-1.100-000000.svg?logo=rust&variant=branded&size=xs" /></a>
   <a href="https://github.com/gvastethecreator/panopticon/stargazers"><img alt="GitHub stars" src="https://shieldcn.dev/github/stars/gvastethecreator/panopticon.svg?variant=secondary&size=xs" /></a>
   <a href="LICENSE"><img alt="MIT license" src="https://shieldcn.dev/github/license/gvastethecreator/panopticon.svg?variant=secondary&size=xs" /></a>
 </p>
@@ -19,17 +19,14 @@ Panopticon discovers real top-level windows, renders their live previews, and le
 
 [Project site](https://gvastethecreator.github.io/panopticon/) · [Latest release](https://github.com/gvastethecreator/panopticon/releases/latest) · [Source and issues](https://github.com/gvastethecreator/panopticon)
 
-- 👁️ See many windows at once without constantly Alt+Tabbing.
-- 👁️ Switch among several layout strategies depending on the task.
-- 👁️ Keep a persistent visual workspace with filters, grouping, and tags.
-- 👁️ Hide the app in the tray and bring it back instantly when needed.
-- 👁️ Local-first, with no accounts or telemetry. Direct builds use a bounded GitHub release update check; Store builds rely on Microsoft Store updates.
-- 👁️ **7 layout modes**: `Grid`, `Mosaic`, `Bento`, `Fibonacci`, `Columns`, `Row`, and `Column`.
-- 👁️ **Per-app rules** for hiding, aspect ratio, color, tags, and thumbnail refresh mode.
-- 👁️ **Grouping and filters** by app, monitor, title, class, and tag.
-- 👁️ **Tray utility + appbar/dock mode** for always-available workflows.
-- 👁️ **Campbell-first themes, core color overrides, backdrop opacity, background images with fit modes + opacity, animations, customizable shortcuts, workspaces, and persistence** through local TOML files.
-- 👁️ **English-only UI** across the dashboard, settings, tray, dialogs, and command palette.
+- See many windows at once without Alt+Tabbing through them.
+- Seven layouts: `Grid`, `Mosaic`, `Bento`, `Fibonacci`, `Columns`, `Row`, and `Column`.
+- Per-app rules for hiding, aspect ratio, color, tags, and thumbnail refresh.
+- Group and filter by app, monitor, title, class, and tag.
+- Tray, plus an optional appbar or dock.
+- Themes, color overrides, backdrop opacity, background images, animations, shortcuts, and named workspaces in local TOML.
+- Local-first: no accounts or telemetry. Direct builds check GitHub releases with a bounded request. Store builds take updates from Microsoft Store.
+- English-only UI on the dashboard, settings, tray, dialogs, and command palette.
 
 ---
 > For the full guide, open **[`docs/README.md`](docs/README.md)**.
@@ -57,7 +54,7 @@ See [capture provenance](docs/assets/screenshots/README.md) for the isolation an
 cargo run --locked
 ```
 
-For an optimized build, use `cargo run --release --locked`. VS Code users can run `♻️ CI` from [`.vscode/tasks.json`](.vscode/tasks.json) for the full check sequence.
+For an optimized build, use `cargo run --release --locked`. Rust 1.100.1 comes from `rust-toolchain.toml`. VS Code users run the full local gate with `♻️ CI` in [`.vscode/tasks.json`](.vscode/tasks.json).
 
 ## Microsoft Store preparation
 

@@ -29,14 +29,11 @@ jobs:
 
       - name: Install pinned Rust toolchain
         run: |
-          rustup toolchain install 1.96.0 --profile minimal --component clippy,rustfmt
-          rustup override set 1.96.0
+          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt
+          rustup override set 1.100.1
 
       - name: Cache cargo
-        uses: Swatinem/rust-cache@49a0bdc70d2e1b713ca9e2869b211fcce03d3c1c # v2
-
-      - name: Cargo check
-        run: cargo check --locked
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       - name: Format check
         run: cargo fmt -- --check
@@ -50,28 +47,11 @@ jobs:
       - name: Build release
         run: cargo build --release --locked
 
-  docs-and-audit:
-    # Windows-only: the codebase uses `windows` crate APIs unconditionally;
-    # cargo doc and cargo audit both need to compile on the same platform.
-    runs-on: windows-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install pinned Rust toolchain
-        run: |
-          rustup toolchain install 1.96.0 --profile minimal
-          rustup override set 1.96.0
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@49a0bdc70d2e1b713ca9e2869b211fcce03d3c1c # v2
-
       - name: Build docs
         run: cargo doc --no-deps --locked
 
       - name: Install cargo-audit
-        uses: taiki-e/install-action@82cd3e7658a6f96c86c0234aeeda1748937cb0a1 # v2
+        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-audit
 

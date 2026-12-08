@@ -9,8 +9,8 @@ use crate::{AppState, MainWindow, SettingsWindow};
 
 use crate::app::secondary_windows::{confirm_workspace_action, sync_settings_window_from_state};
 use crate::app::workspace::{
-    clear_workspace_feedback, known_workspaces_label, launch_additional_instance,
-    load_workspace_into_current_instance, parse_workspace_target_input, save_settings_as_workspace,
+    clear_workspace_feedback, known_workspaces_label, load_workspace_into_current_instance,
+    open_workspace_in_new_instance, parse_workspace_target_input,
     select_workspace_in_settings_window, selected_workspace_from_settings_window,
     set_workspace_feedback, sync_workspace_editor_from_selection,
 };
@@ -124,22 +124,14 @@ fn register_open_profile_instance_callback(
 
                 let display_name = settings_window.get_profile_display_name().to_string();
                 let description = settings_window.get_profile_description().to_string();
-                let settings_snapshot = {
+                {
                     let mut state_guard = state.borrow_mut();
                     let _ = state_guard.settings.update_persisted(|settings| {
                         settings.set_workspace_metadata(&display_name, &description);
                     });
-                    state_guard.settings.snapshot()
-                };
-                if let Some(workspace_name) = requested.as_deref() {
-                    let _ = save_settings_as_workspace(&settings_snapshot, workspace_name);
-                } else if let Err(error) =
-                    WorkspaceStore::from_appdata().save_settings(None, &settings_snapshot)
-                {
-                    tracing::error!(%error, "failed to save default workspace before launching instance");
                 }
 
-                let launched = launch_additional_instance(requested.as_deref());
+                let launched = open_workspace_in_new_instance(&state, requested.clone());
                 settings_window.set_known_profiles_label(SharedString::from(known_workspaces_label()));
                 if launched {
                     let feedback = panopticon::i18n::t_fmt(

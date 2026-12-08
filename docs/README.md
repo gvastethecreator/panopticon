@@ -29,18 +29,7 @@ Panopticon is a native Windows application that shows your open windows as **liv
 
 ## Quick overview
 
-### What happens in a normal session
-
-When Panopticon starts, it typically:
-
-1. initializes logging;
-2. loads the active configuration/workspace;
-3. creates the main Slint window;
-4. acquires the native `HWND` and applies window appearance;
-5. registers the tray icon;
-6. enumerates visible top-level windows;
-7. registers DWM thumbnails;
-8. computes the chosen layout and fills the UI model.
+Startup order, the first session, and shortcuts are in [`GETTING_STARTED.md`](GETTING_STARTED.md).
 
 ### Core capabilities
 
@@ -60,7 +49,7 @@ When Panopticon starts, it typically:
 
 - Windows 10 or Windows 11 (64-bit)
 - DWM enabled
-- Rust toolchain from the pinned `../rust-toolchain.toml` file
+- Rust 1.100.1, installed from the pinned `../rust-toolchain.toml` file
 - A normal interactive desktop session with windows open
 
 ### Build and run
@@ -118,7 +107,7 @@ assets/themes.json
 
 ## How it works
 
-Panopticon is local and relatively direct. The runtime is built around four pillars:
+Panopticon stays on the machine. The runtime has four parts:
 
 1. **Win32 enumeration** to discover candidate windows.
 2. **DWM thumbnails** to render live previews efficiently.
@@ -149,16 +138,18 @@ refresh rather than copied into temporary strings.
 
 ## Development essentials
 
+The full local gate, in order:
+
 ```bash
-cargo check --locked
-cargo test --all-targets --locked
-cargo clippy --all-targets --locked -- -D warnings -W clippy::pedantic
 cargo fmt -- --check
+cargo clippy --all-targets --locked -- -D warnings -W clippy::pedantic
+cargo test --all-targets --locked
 cargo build --release --locked
 cargo doc --no-deps --locked
+cargo audit
 ```
 
-The root `Justfile` wraps the same commands, including `just ci` for the complete local gate. VS Code users can run the equivalent sequence from [`../.vscode/tasks.json`](../.vscode/tasks.json) with `♻️ CI`.
+Clippy compiles every target, so the gate does not also run `cargo check --locked`. That command remains the faster compile while you edit. `just ci` runs the gate when `just` and `cargo-audit` are installed. In VS Code, run `♻️ CI` from [`../.vscode/tasks.json`](../.vscode/tasks.json).
 
 Current automated coverage is strongest around layout behavior, settings normalization, theme logic, and i18n helpers.
 

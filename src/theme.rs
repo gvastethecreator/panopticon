@@ -540,7 +540,7 @@ mod tests {
 
     #[test]
     fn bundled_theme_catalog_is_available() {
-        assert!(!theme_presets().is_empty());
+        assert_ne!(theme_presets().len(), 0);
         assert_eq!(
             theme_labels().first().map(String::as_str),
             Some("Classic Panopticon")

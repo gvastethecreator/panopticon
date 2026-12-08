@@ -382,29 +382,17 @@ pub(crate) fn open_workspace_in_new_instance(
 ) -> bool {
     let settings_snapshot = state.borrow().settings.snapshot();
 
-    if let Some(workspace_name) = requested_workspace.as_deref() {
-        let _ = save_settings_as_workspace(&settings_snapshot, workspace_name);
-    } else if let Err(error) =
-        WorkspaceStore::from_appdata().save_settings(None, &settings_snapshot)
+    if let Err(error) = WorkspaceStore::from_appdata()
+        .save_settings(requested_workspace.as_deref(), &settings_snapshot)
     {
-        tracing::error!(%error, "failed to save default workspace before launching instance");
+        tracing::error!(%error, workspace = ?requested_workspace, "failed to save workspace before launching instance");
         return false;
     }
 
     launch_additional_instance(requested_workspace.as_deref())
 }
 
-pub(crate) fn save_settings_as_workspace(settings: &AppSettings, workspace_name: &str) -> bool {
-    match WorkspaceStore::from_appdata().save_settings(Some(workspace_name), settings) {
-        Ok(()) => true,
-        Err(error) => {
-            tracing::error!(%error, workspace = workspace_name, "failed to save workspace");
-            false
-        }
-    }
-}
-
-pub(crate) fn launch_additional_instance(workspace_name: Option<&str>) -> bool {
+fn launch_additional_instance(workspace_name: Option<&str>) -> bool {
     let executable = match std::env::current_exe() {
         Ok(path) => path,
         Err(error) => {
