@@ -1,95 +1,719 @@
 {
-  "source_commit": "0ad0595e9cdc0b6ed57646ca8100566848e02ea7",
+  "schema_version": 2,
+  "source_commit": "e42cea6e8c2cadb2868a0fbd0081b541a791c9bf",
   "working_tree_dirty": true,
-  "generated_at": "2026-09-07T01:53:29Z",
-  "scanned_scope": [
-    "."
-  ],
-  "excluded_directories": [
-    ".agents",
-    ".cache",
-    ".git",
-    ".hg",
-    ".next",
-    ".nuxt",
-    ".obsidian",
-    ".svn",
-    ".turbo",
-    ".venv",
-    ".vscode",
-    "__pycache__",
-    "build",
-    "coverage",
-    "dist",
-    "docs/codemap",
-    "generated",
-    "node_modules",
-    "out",
-    "target",
-    "vendor",
-    "venv"
-  ],
-  "fingerprint_algorithm": "sha256-path-content-v2",
-  "modules": [
-    {
-      "id": ".",
-      "path": ".",
-      "file_count": 16,
-      "fingerprint": "4da8ecdfc8c95402da22c4852d40060fa1119d11b97a728de55811eb52c8c096"
+  "generated_at": "2026-12-08T00:12:27Z",
+  "generation_id": "2c1c8e78bd8b835145b9f09ce74aef8f8e843ef58d531fc5c4556c6e144a9227",
+  "analysis": {
+    "version": "syntax-1",
+    "digest": "ae6d608d107619ec3efae990b53b43e523c90e8f5d2c3e86ab86c9e8ec95d260"
+  },
+  "inventory": {
+    "policy": {
+      "inventory": "working-tree",
+      "scope": [
+        "."
+      ],
+      "exclude": [
+        ".agents",
+        ".cache",
+        ".git",
+        ".hg",
+        ".next",
+        ".nuxt",
+        ".obsidian",
+        ".scratch",
+        ".svn",
+        ".turbo",
+        ".venv",
+        ".vscode",
+        "__pycache__",
+        "build",
+        "coverage",
+        "dist",
+        "docs/codemap",
+        "generated",
+        "node_modules",
+        "out",
+        "target",
+        "vendor",
+        "venv"
+      ],
+      "config_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
     },
-    {
-      "id": ".github",
-      "path": ".github",
-      "file_count": 13,
-      "fingerprint": "967ffbb06bce8da342ec2ca73ec87da5ad646f74d00779d623b1efeb01b2c7b9"
-    },
-    {
-      "id": "assets",
-      "path": "assets",
-      "file_count": 72,
-      "fingerprint": "b44fb1b77d4f13b565ab9e9d97671a332158b2b03216d7da07844ffcec7543cd"
-    },
-    {
-      "id": "docs",
-      "path": "docs",
-      "file_count": 13,
-      "fingerprint": "a52bad42caaf0c0d5c70932576e2c009d5db07f770fcbdcfcda567f2fe9e909c"
-    },
-    {
-      "id": "installer",
-      "path": "installer",
-      "file_count": 1,
-      "fingerprint": "403acc36ddb5422680164cfb387b6119451d250d7bf14c0f36e64b16b8cdca0b"
-    },
-    {
-      "id": "packaging",
-      "path": "packaging",
-      "file_count": 2,
-      "fingerprint": "5993820412dbbd33008ca62e507f531485168e428b4fcc0766b10fc6751c73db"
-    },
-    {
-      "id": "scripts",
-      "path": "scripts",
-      "file_count": 4,
-      "fingerprint": "514a26ac36a788a343032f4746c9ddec54102ea0bc10b9222e225005309c4bc2"
-    },
-    {
-      "id": "src",
-      "path": "src",
-      "file_count": 85,
-      "fingerprint": "b521d765f98b95160f6a84cd6a7cefa69daaac670b437158b39cb8cf9b5c1a1b"
-    },
-    {
-      "id": "tests",
-      "path": "tests",
-      "file_count": 4,
-      "fingerprint": "f59a4d67d42f8c3f5d6f59bd56320ad194ae89a063f23c15b8de62c3df20eb44"
-    },
-    {
-      "id": "ui",
-      "path": "ui",
-      "file_count": 12,
-      "fingerprint": "6f4894b7156de32cdc09e24f9a0db0e9fe691dec78341b72190d3a856c02176b"
-    }
-  ]
+    "files": [
+      {
+        "path": "Cargo.toml",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "73ff69b4f8cb24172b040c163664226dce0c2fee44aa67fea31458ca68ff33ec",
+        "size": 2583
+      },
+      {
+        "path": "build.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "b3db27a89ce65c263fc20137fd2cbd25479a1c2aff9d4fa18730749dd5627e79",
+        "size": 2178
+      },
+      {
+        "path": "scripts/Build-StoreAssets.ps1",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "4b806618592259a46ffffbc2d3b790e695e03fa4372fa4a9c2e7427e4513d089",
+        "size": 4726
+      },
+      {
+        "path": "scripts/Build-StoreMsix.ps1",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "2722f01e8f92204d0b315608e128f7b856c37939c6ad9df83d85601ecba979e0",
+        "size": 16948
+      },
+      {
+        "path": "scripts/Set-StoreIdentity.ps1",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "5b3302417e9ccaaf8eca5ad53654adedbeb5f9c77269da5499ac6ed736879033",
+        "size": 4470
+      },
+      {
+        "path": "scripts/Test-StoreReadiness.ps1",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "79f39f91efdf8d750c8a72094471e60e644273fb50329ad9d31c07c4ea774194",
+        "size": 12825
+      },
+      {
+        "path": "src/app/action_execution.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "dbd31c4107073fa73bca53b36f5c09602a68501aac9cb1ce205695ecf14354c3",
+        "size": 5354
+      },
+      {
+        "path": "src/app/action_handlers.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "c35921445b919f3820767a01f318bd5b993bb94fb9781154d4f352fd6916951a",
+        "size": 2911
+      },
+      {
+        "path": "src/app/actions.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "2e391fb693069bdf2150b95cf04905c7689c679f315649c87bf2b0a78c0ae58f",
+        "size": 9153
+      },
+      {
+        "path": "src/app/animation_engine.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "3e27f1f7b6be630ad439606a093772aa451b6d6ca18c7d622dbbc4714a68e1b2",
+        "size": 5153
+      },
+      {
+        "path": "src/app/cache.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "18ffddd83e78211f1e93bfb54e42923b5c844b7c20666d7921ec9838260ed2a1",
+        "size": 2660
+      },
+      {
+        "path": "src/app/cli.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "2f2d9212a3965fb6323c0db3c88864b5857a845ac17ef74a38b22b473f37c949",
+        "size": 5030
+      },
+      {
+        "path": "src/app/command_palette/catalog.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "f95e5fd0445dd0957e26e48f03bd17a4aa527e028af08fdcd1cf8e63a49130a2",
+        "size": 13082
+      },
+      {
+        "path": "src/app/command_palette/mod.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "5b5f1e37c9e17b48a776691634647fabf38e014493b6c88ae14bfff1d0aa7de5",
+        "size": 13158
+      },
+      {
+        "path": "src/app/distribution.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "22f9f4457a47071d3c17554254185110757aad521601ebb3e29a8246c4ed3328",
+        "size": 1359
+      },
+      {
+        "path": "src/app/dock.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "75f4261ad6db6a591b0eaad4a2ca7a77262dd93ee0b22e273204766f6814213c",
+        "size": 12274
+      },
+      {
+        "path": "src/app/dwm.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "c73825a6fe0023841a72086fef1efae8d476d1801723f665366435cd95173a8d",
+        "size": 16875
+      },
+      {
+        "path": "src/app/global_hotkey.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "9d20fcd4f5e71537f21de0e4785725a53d4a30d389a1df4f9c31d0e9bf3891a7",
+        "size": 2902
+      },
+      {
+        "path": "src/app/icon.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "211a414008014c79a76fddc6d6240f6dfc0dd7782f45b74b81f34747974a3482",
+        "size": 11175
+      },
+      {
+        "path": "src/app/keyboard_actions.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "830427867b7fd41048c0bb8eb93ad70c3b63dc3a1477ef2fd0ede54b71ede9d2",
+        "size": 6938
+      },
+      {
+        "path": "src/app/layout_actions.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "506c32b1d33b8ab53d81227ce4cc1a519eeae4a8f98fcf30b66ca7344cf7261c",
+        "size": 9723
+      },
+      {
+        "path": "src/app/layout_pipeline.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "07fce3bff44e798ebdf400ed3daefefe1158eb034c8f0a8471a95103ea798167",
+        "size": 5526
+      },
+      {
+        "path": "src/app/managed_window_lifecycle.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "0194b4db5e4adee4ec6dd7a398181673496646e17517c16e5fba4ca89916e7ec",
+        "size": 1508
+      },
+      {
+        "path": "src/app/managed_window_reconcile.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "c8dfbc09569bceed7250d357df6546d0acee3e85d691e4ff52db827f384f3e2e",
+        "size": 8942
+      },
+      {
+        "path": "src/app/menu_utils.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "383c1938e6ba83355331cd312bf0e61b2a51efc82bc68df87d4492915ad6014e",
+        "size": 807
+      },
+      {
+        "path": "src/app/mod.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "757b46267c5b45ee6ad7b39d775a15abaecb9e3a1461e78b224d0f07daa57786",
+        "size": 1141
+      },
+      {
+        "path": "src/app/model_sync.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "612380091f7314c616db8449218e5642dfc426ba8225abe64bba6ef9496c1eb9",
+        "size": 8461
+      },
+      {
+        "path": "src/app/native_events.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "b7de13e94652d05cf75ed363069d79c68a035e21d5d46054df6397b71b33172f",
+        "size": 10678
+      },
+      {
+        "path": "src/app/native_runtime.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "6fffde8981e0bde4e69b72033540d28d4c791e0aa56691adcbec121d1510d1e6",
+        "size": 6917
+      },
+      {
+        "path": "src/app/presentation.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "b3f381a5286d283d0e61265d6cacfa5a4eab3e07ac20e83876da25d932337c1d",
+        "size": 12686
+      },
+      {
+        "path": "src/app/runtime_effects.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "ab4fd494cb5c537a829aa645b7120965b9b9f70b6e5efe266827eb8f627b8762",
+        "size": 1140
+      },
+      {
+        "path": "src/app/runtime_loop.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "3e91a4215f3363331d5ab660430c32dde92a44372858a9a27449ea5a9477a8a5",
+        "size": 14417
+      },
+      {
+        "path": "src/app/runtime_support.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "7a199930798fb5c49acf41871f87b5c0481360113dc73a5c592f653d18b578c7",
+        "size": 7122
+      },
+      {
+        "path": "src/app/secondary_windows.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "d2a20e87c56649a5f5c89ebca4f0096950382bb79bc46cab7aef4b84414427f4",
+        "size": 5163
+      },
+      {
+        "path": "src/app/secondary_windows/dialogs.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "720a7f408b811d96f90a387f23ffe29f73606744703e2c62d8946b6c9676a4c7",
+        "size": 9391
+      },
+      {
+        "path": "src/app/secondary_windows/placement.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "e03b4c650d0fa135fae618a1d6df8a432406f317581d5d43d3691ac8a198f218",
+        "size": 5563
+      },
+      {
+        "path": "src/app/secondary_windows/settings_window.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "33b66a2f0f4cb2960c4565841dd6cf91bb8dfdbc61a9bd35b5ca97f2f8897eeb",
+        "size": 6409
+      },
+      {
+        "path": "src/app/settings/app_rules_sync.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "13878014a7cbeb9828357e8d21117397d497fc9759b418a3955f5fa6648c49ba",
+        "size": 10938
+      },
+      {
+        "path": "src/app/settings/apply_effects.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "6dcf02e4ff3a238a25bd2e92ed79523d130f772041f9941306916ef0b1f5c518",
+        "size": 3420
+      },
+      {
+        "path": "src/app/settings/callbacks/app_rules.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "0574377d982bb82171e009a7e0c1361d118ceb0c30667e25338f897f46b76ef8",
+        "size": 12052
+      },
+      {
+        "path": "src/app/settings/callbacks/editor.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "d76f2acb744e4b61fe3ba366e06cd5c5cc1c5389bf43c4031190ac0a0541a1cb",
+        "size": 17092
+      },
+      {
+        "path": "src/app/settings/callbacks/mod.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "4924b0606684989017340d86cacfa034a79f1c0c36de3d01b0530b74732a27c2",
+        "size": 645
+      },
+      {
+        "path": "src/app/settings/callbacks/profiles.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "f9cfbb26dade80de43af31095b27f6074acb28250605377128a1aecfb00f1f9d",
+        "size": 21424
+      },
+      {
+        "path": "src/app/settings/callbacks/runtime.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "77b0a59ff097fb22541dd74de1a19839420e8b2ad5231c5cbd0d069c124d0e2f",
+        "size": 9113
+      },
+      {
+        "path": "src/app/settings/filter_sync.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "911f668cbe52f7608a87f4ee9aeeb700f2f4a54a634dde35d90d850d2779925d",
+        "size": 3302
+      },
+      {
+        "path": "src/app/settings/helpers.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "0e44a27395b4c830a143dacbe4f5e4ef8a25caf5d0122368212e91f7dc89fd62",
+        "size": 5725
+      },
+      {
+        "path": "src/app/settings/mod.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "1abdb685452fe498ba3abee0c9857d0be992197cf9285353264fc1253b7f7ce0",
+        "size": 4459
+      },
+      {
+        "path": "src/app/settings/preset_sync.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "84d862581c8ce0875aa32ca7673dba1064607b7edbf2fd3668884122c380dccb",
+        "size": 9551
+      },
+      {
+        "path": "src/app/settings/sync.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "0b5203786015d7f3cb77773193cf12d8b1d6f3a96c96e0db14a5ced7de5483bb",
+        "size": 2863
+      },
+      {
+        "path": "src/app/settings/translations.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "efe238a11f74e0b2fcd5d362cdd2c6704ac2b69c0e6f30437ca88c145dbe4db5",
+        "size": 38768
+      },
+      {
+        "path": "src/app/settings/ui.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "9dffc31fb38f201a33eca979dbefa3cd6ddb1cd15015643af560852eab421556",
+        "size": 30788
+      },
+      {
+        "path": "src/app/settings/view_model.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "947975f49d7424497667b717f44cbdced602a28eb44ba15dd87b6714c7ec1200",
+        "size": 856
+      },
+      {
+        "path": "src/app/settings_state.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "03974f919e85ec4fb151066377d10ef42ee9c0191bf29f45dc79eb32706dc7bf",
+        "size": 4544
+      },
+      {
+        "path": "src/app/shell_state.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "1631204f2a2b744c97de46e387418e8ef095d0e957dfa3b910839de3c5399774",
+        "size": 784
+      },
+      {
+        "path": "src/app/startup.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "0440e7091dbc0d050fb33f6f28a9b4de354db5941de56279184b39b1ceb9c1e4",
+        "size": 3655
+      },
+      {
+        "path": "src/app/theme_state.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "28697427b7f5b7dbab11f628ef40f32dd2ce2e156f34b570597495e3cf92dcc7",
+        "size": 891
+      },
+      {
+        "path": "src/app/theme_ui.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "fcbe826a9af150118048e6eaa6515f3799fdf6385f0a66d7fbdc52d737cfa2c5",
+        "size": 5931
+      },
+      {
+        "path": "src/app/thumbnail_interactions.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "2253156d65d1c4b7fa665940d17754e20e96dbbbb08aa21c30ead922c7ace8e3",
+        "size": 15173
+      },
+      {
+        "path": "src/app/thumbnail_model_builder.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "982c10389930af05bb78448c1e117e97f2f31a6cd1169e1384f2c9b2a90d3f34",
+        "size": 6824
+      },
+      {
+        "path": "src/app/tick_phases.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "fc0d127d434acaeddfa07fe48ceb8462232d1eec202fceb9d54261dbeee76ce2",
+        "size": 11829
+      },
+      {
+        "path": "src/app/tray.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "f328c6f4ed9dfd3edfe1c14b9c4ea991688da2856bda67235e8498a597d38b1e",
+        "size": 7120
+      },
+      {
+        "path": "src/app/tray/icons.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "6e91b93d2850405556bba6f1fecec2a8466fd2d6b3936643174040d1f6f1762c",
+        "size": 12760
+      },
+      {
+        "path": "src/app/tray/menu.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "bf8bc60c016e84fed2bee316ba23910cbcc6e2ae79a98a6cd54b0d6a65f822c7",
+        "size": 28348
+      },
+      {
+        "path": "src/app/tray/notify.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "a4cb258ba288c7e2c76f6af855655806cc1c08505544dcad300aa1f0ad98367a",
+        "size": 3195
+      },
+      {
+        "path": "src/app/tray_actions.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "716ee81c7814ef8a5842fda9c185ca3199ebec1d753c0d400abae074b37a0148",
+        "size": 10843
+      },
+      {
+        "path": "src/app/ui_callbacks.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "23d47c773364c8b8c0986195b64d40fc052f4ebff241cc4b664502a3b2da5a8e",
+        "size": 5007
+      },
+      {
+        "path": "src/app/ui_translations.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "031f31674a1d3f81da8335f0b5349460d20abde45d2b11819046e8db538bfb03",
+        "size": 6645
+      },
+      {
+        "path": "src/app/updates.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "2aec3dbff4db0a3947fedccedaf5b6634971cf4f443b9a690270e7b4ac0ec128",
+        "size": 15704
+      },
+      {
+        "path": "src/app/viewport_manager.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "a714b478224d5681ac1be4c0b743103a91423e8622a113fbcc446c5175a5cbed",
+        "size": 2079
+      },
+      {
+        "path": "src/app/window_catalog.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "57a9a6a3e9379af287a7ecb93070e6cc4b95ddbb75e47faf4af1bbbc9f7031d2",
+        "size": 510
+      },
+      {
+        "path": "src/app/window_collection.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "095ae9b7d4239578e5c18e89e5e02e656a7e5fdcb5e3d01e2098ae7141721c4d",
+        "size": 1414
+      },
+      {
+        "path": "src/app/window_menu.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "35e2296c819dcaaaec666b5214edc33978097cba0ac07acf738c52837d6d9315",
+        "size": 10198
+      },
+      {
+        "path": "src/app/window_subclass.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "d8992bd9fcbe28d72e9ebeea1bc98023911587ef4f362d610dcbb726cf8ea1a7",
+        "size": 13543
+      },
+      {
+        "path": "src/app/window_sync.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "ad0c81b3135ba96784a6d22e5bcf599689ed92b2b1227f98bdd4e0e5abdd5a63",
+        "size": 6789
+      },
+      {
+        "path": "src/app/workspace.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "6cbb4dd4c072dc0e114d94721e50b63195af5000e76b9adb12e8eed1f4374653",
+        "size": 16151
+      },
+      {
+        "path": "src/constants.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "a8a3e39c6994664a869d6d815b1976d94994e4a5b26ae80fa125cffeddd5ca3e",
+        "size": 1076
+      },
+      {
+        "path": "src/error.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "f28cfae8ecb02487f03f5edf908f98cb003b38c59c875abc704496b8ae5a563a",
+        "size": 736
+      },
+      {
+        "path": "src/i18n.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "18e0e1321ffd1937031b1c406e8f3a30f8d94cadf15dd5062e202208cf9248c2",
+        "size": 54670
+      },
+      {
+        "path": "src/input_ops.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "c0f46a44f95a4cc3e0f1458e20650e11c69a2362c95d71fab76f48664af657cd",
+        "size": 632
+      },
+      {
+        "path": "src/layout.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "2c2dd45429441efd3024aa778a4367805e181df1ed02ff8946545233c547e656",
+        "size": 37231
+      },
+      {
+        "path": "src/lib.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "299e95fb085f12e48f9b36b961e03d4409939a7c47dccfe6f5243748bdceff89",
+        "size": 1216
+      },
+      {
+        "path": "src/logging.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "a8e314c9bbf0bd841407d52aa25b522a10b39cf64c5ec0a6e88b9af9ed52162c",
+        "size": 6206
+      },
+      {
+        "path": "src/main.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "cd8ca328a120de4552c58b0e34ccdcef7ce0e372d885f8f572807c8f2247c451",
+        "size": 7148
+      },
+      {
+        "path": "src/settings.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "f7f5ef7ddcd795e01dce51a135dc0cc8adfd77335b02c35eead175494555abc0",
+        "size": 100487
+      },
+      {
+        "path": "src/state.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "4b9d56d3ba65cbe4458128e8337368edd8357e100cc9cbbf7f4f337a7fad7ff0",
+        "size": 8789
+      },
+      {
+        "path": "src/theme.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "e801a39557e4519c6f179182d635851b69a64d0ac08eb06f3e55a5158bed7eea",
+        "size": 18877
+      },
+      {
+        "path": "src/thumbnail.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "c33f01f35aa93f2ad719726f97796d74906563ae5eb29762f8f53279a029707a",
+        "size": 2747
+      },
+      {
+        "path": "src/ui_option_ops.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "bb2bfb444ec0be8e2c0a29747639110513c48a90a3fb5ed1406945a337931a5b",
+        "size": 2656
+      },
+      {
+        "path": "src/window_enum.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "872600306645df0ff11b08d3fde336bd73a644e950985dda191e1d81826feb57",
+        "size": 11804
+      },
+      {
+        "path": "src/window_ops.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "2178a42ea270a8b3845bc158757ebf1920cb1ad52924398823a97008f798ef4c",
+        "size": 7047
+      },
+      {
+        "path": "src/workspace.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "71af1dca7fb7ea58b367311007aef1e13aa3a757f6a7e66beac51bb0ad5b9f7b",
+        "size": 16162
+      },
+      {
+        "path": "tests/input_ops_tests.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "8bfbb52199e14e7fd5662686ff530946b3d93bcb4f8f9bdec89f963092a2e8b6",
+        "size": 1015
+      },
+      {
+        "path": "tests/layout_tests.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "d4a1d5247e1766af3f5fccbdd84ffa245fc38bf80f1977c7b6b4cfb09844961d",
+        "size": 14674
+      },
+      {
+        "path": "tests/ui_option_ops_tests.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "9a86fb5c9112a12d649ab87f313f5b3792d64b4a0c545926a692882abdc2180f",
+        "size": 2246
+      },
+      {
+        "path": "tests/window_ops_tests.rs",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "942b0f4bb687ef5137f9c9e7f10bcc8ed917fddf8d07140677ff1b5ff6d3aa16",
+        "size": 5554
+      }
+    ],
+    "digest": "5e807acf25822d949e0b6344665a078e8bd9f7f739c1c150386509ae44116556"
+  },
+  "source_digest": "b8990caa751557808d59d9af24b6bc0167b882d61052e9a48f26628add7cb42f",
+  "artifact_hashes": {
+    "codemap.json": "3eeca574bce5e4ca9be518ea4c602f1f8a209bbce4cdd588b7ab97ed3291e32c",
+    "codemap.md": "630d5b56d4e551c2c9ae91164a3b5be25ce75d2bae22b32241498261b62166ae",
+    "codemap.html": "12728b63c73ce74c35e511f1e46ea0ba2fb505a088a0801d6557d34d479dd791"
+  }
 }

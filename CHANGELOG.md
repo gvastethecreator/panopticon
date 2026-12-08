@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Changed
+
+- Pinned Rust 1.100.1 and raised the package MSRV to 1.95, the floor required by Slint 1.19.1.
+- Updated Slint from 1.17.1 to 1.19.1. The UI stays on Slint language edition 1.18 so `if` and `for` keep the previous layout sizing. Scroll surfaces now set `content-width`, `content-height`, `content-x`, and `content-y` instead of the deprecated `viewport-*` aliases.
+- Updated direct crates to `windows` 0.101.0, `rfd` 0.18.0, `toml` 1.2.3, `thiserror` 2.0.21, `anyhow` 1.0.105, and `serde_json` 1.0.157. Slint's Skia, winit, and AccessKit stack still links `windows` 0.62.2.
+
 ## [0.1.23] - 2026-08-14
 
 ### Changed

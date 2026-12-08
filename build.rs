@@ -28,13 +28,14 @@ fn main() {
         println!("cargo:rerun-if-changed={font_path}");
     }
 
-    let config = slint_build::CompilerConfiguration::new().with_style("cosmic".to_owned());
+    // Edition 1.18 keeps pre-1.19 `if` / `for` layout. Edition 1.19 changes parent sizing.
+    let config = slint_build::CompilerConfiguration::new()
+        .with_style("cosmic".to_owned())
+        .with_edition((1, 18));
     slint_build::compile_with_config("ui/main.slint", config).expect("Slint UI compilation failed");
 
     // Embed the application icon and version metadata into the Windows
-    // executable so that Explorer, the taskbar, and Alt-Tab show the correct
-    // icon.  `winres` is a no-op on non-Windows targets, so this is safe for
-    // Linux CI jobs (cargo doc / cargo audit).
+    // executable so that Explorer, the taskbar, and Alt-Tab show the correct icon.
     let mut res = winres::WindowsResource::new();
     res.set_icon("assets/icon.ico");
     if let Err(e) = res.compile() {

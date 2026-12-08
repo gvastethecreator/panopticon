@@ -26,13 +26,6 @@ impl RuntimeSettings {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct SettingsChange {
-    pub(crate) previous: AppSettings,
-    pub(crate) next: AppSettings,
-    pub(crate) effects: SettingsApplyEffects,
-}
-
 #[derive(Debug, Clone)]
 pub(crate) struct SettingsState {
     persisted: AppSettings,
@@ -58,28 +51,23 @@ impl SettingsState {
         &self.runtime
     }
 
-    pub(crate) fn replace_persisted(&mut self, next: &AppSettings) -> Option<SettingsChange> {
+    pub(crate) fn replace_persisted(&mut self, next: &AppSettings) -> Option<SettingsApplyEffects> {
         let next = next.normalized();
         if next == self.persisted {
             return None;
         }
 
-        let previous = self.persisted.clone();
-        let effects = SettingsApplyEffects::plan(&previous, &next);
-        self.persisted = next.clone();
+        let effects = SettingsApplyEffects::plan(&self.persisted, &next);
+        self.persisted = next;
         self.runtime = RuntimeSettings::derive(&self.persisted);
 
-        Some(SettingsChange {
-            previous,
-            next,
-            effects,
-        })
+        Some(effects)
     }
 
     pub(crate) fn update_persisted(
         &mut self,
         mutate: impl FnOnce(&mut AppSettings),
-    ) -> Option<SettingsChange> {
+    ) -> Option<SettingsApplyEffects> {
         let mut next = self.persisted.clone();
         mutate(&mut next);
         self.replace_persisted(&next)
@@ -88,7 +76,7 @@ impl SettingsState {
     /// Refresh runtime-discovered labels without cloning or normalizing the full snapshot.
     ///
     /// Labels do not affect runtime behavior; they are persisted alongside the next real
-    /// settings change and therefore do not require a `SettingsChange` transaction.
+    /// settings change and therefore do not trigger runtime effects.
     pub(crate) fn refresh_app_label(&mut self, app_id: &str, display_name: &str) {
         self.persisted.refresh_app_label(app_id, display_name);
     }
@@ -138,9 +126,13 @@ mod tests {
             dock_edge: Some(DockEdge::Top),
             ..AppSettings::default()
         };
-        let change = state.replace_persisted(&next);
+        let effects = state
+            .replace_persisted(&next)
+            .expect("dock settings changed");
 
-        assert!(change.is_some());
+        assert!(effects.dock_changed);
+        assert!(effects.refresh_windows);
+        assert_eq!(state.persisted().dock_edge, Some(DockEdge::Top));
         assert_eq!(state.runtime().effective_layout, LayoutType::Row);
     }
 

@@ -1363,7 +1363,7 @@ component KeyFieldSettingCard inherits Rectangle {
                 // Lock the scrollable viewport to the visible width so that
                 // children using horizontal-stretch do not create a feedback
                 // cycle between their preferred width and the viewport width.
-                viewport-width: self.width;
+                content-width: self.width;
 
                 VerticalLayout {
                     width: parent.width;
@@ -1981,7 +1981,7 @@ component KeyFieldSettingCard inherits Rectangle {
                                             width: 100%;
                                             height: 44px;
                                             horizontal-scrollbar-policy: ScrollBarPolicy.as-needed;
-                                            viewport-width: self.width;
+                                            content-width: self.width;
 
                                             HorizontalLayout {
                                                 width: max(parent.width, root.app-rules-tag-chips.length * 110px);
@@ -2139,7 +2139,7 @@ component KeyFieldSettingCard inherits Rectangle {
                                 ScrollView {
                                     width: parent.width;
                                     height: parent.height;
-                                    viewport-width: self.width;
+                                    content-width: self.width;
 
                                     VerticalLayout {
                                         width: parent.width;
@@ -2252,7 +2252,7 @@ component KeyFieldSettingCard inherits Rectangle {
                                 ScrollView {
                                     width: parent.width;
                                     height: parent.height;
-                                    viewport-width: self.width;
+                                    content-width: self.width;
 
                                     VerticalLayout {
                                         width: parent.width;
@@ -2459,7 +2459,7 @@ component KeyFieldSettingCard inherits Rectangle {
                                     horizontal-stretch: 1;
                                     vertical-scrollbar-policy: ScrollBarPolicy.as-needed;
                                     horizontal-scrollbar-policy: ScrollBarPolicy.as-needed;
-                                    viewport-width: self.width;
+                                    content-width: self.width;
 
                                     theme-grid-content := Rectangle {
                                         width: max(theme-list-scroll.width, 240px);
@@ -2648,7 +2648,7 @@ component KeyFieldSettingCard inherits Rectangle {
                                 ScrollView {
                                     width: parent.width;
                                     height: parent.height;
-                                    viewport-width: self.width;
+                                    content-width: self.width;
 
                                     VerticalLayout {
                                         width: parent.width;
@@ -2872,7 +2872,7 @@ component KeyFieldSettingCard inherits Rectangle {
                         width: 100%;
                         vertical-stretch: 1;
                         horizontal-scrollbar-policy: ScrollBarPolicy.as-needed;
-                        viewport-width: self.width;
+                        content-width: self.width;
 
                         VerticalLayout {
                             width: parent.width;

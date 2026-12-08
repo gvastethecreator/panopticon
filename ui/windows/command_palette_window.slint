@@ -30,11 +30,11 @@ export component CommandPaletteWindow inherits Window {
     }
 
     changed command-index => {
-        let item-y = command-scroll.viewport-y + root.command-index * 44px;
+        let item-y = command-scroll.content-y + root.command-index * 44px;
         if item-y < 0px {
-            command-scroll.viewport-y += 0px - item-y;
+            command-scroll.content-y += 0px - item-y;
         } else if item-y + 38px > command-scroll.visible-height {
-            command-scroll.viewport-y -= item-y + 38px - command-scroll.visible-height;
+            command-scroll.content-y -= item-y + 38px - command-scroll.visible-height;
         }
     }
 
@@ -66,7 +66,7 @@ export component CommandPaletteWindow inherits Window {
 
             command-scroll := ScrollView {
                 height: 320px;
-                viewport-width: self.width;
+                content-width: self.width;
                 accessible-role: list;
                 accessible-label: Tr.command-palette-commands-title;
 

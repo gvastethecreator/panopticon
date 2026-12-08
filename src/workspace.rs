@@ -151,8 +151,7 @@ impl WorkspaceStore {
     ///
     /// # Errors
     ///
-    /// Returns an error if the settings directory cannot be created or if the
-    /// TOML payload cannot be serialized.
+    /// Returns an error if serialization, locking, writing, or replacement fails.
     pub fn save_settings(&self, workspace: Option<&str>, settings: &AppSettings) -> Result<()> {
         let path = self.path_for(workspace);
         if let Some(parent) = path.parent() {
@@ -164,14 +163,26 @@ impl WorkspaceStore {
 
         let toml = toml::to_string_pretty(&normalized)
             .map_err(|error| PanopticonError::SettingsParse(error.to_string()))?;
+        // Keep the lock file in place so separate instances always lock the same object.
+        let write_lock = std::fs::File::options()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(path.with_extension("toml.lock"))?;
+        write_lock.lock()?;
         let temp_path = path.with_extension("toml.tmp");
-        {
-            let mut file = std::fs::File::create(&temp_path)?;
+        let mut file = std::fs::File::create(&temp_path)?;
+        let result = (|| {
             file.write_all(toml.as_bytes())?;
             file.sync_all()?;
+            drop(file);
+            replace_file_atomically(&temp_path, &path)
+        })();
+        if result.is_err() {
+            let _ = std::fs::remove_file(&temp_path);
         }
-        replace_file_atomically(&temp_path, &path)?;
-        Ok(())
+        result
     }
 
     /// Duplicate an existing workspace snapshot into a new named workspace.
@@ -376,6 +387,43 @@ mod tests {
         assert!(loaded.workspace.updated_unix_ms.is_some());
 
         let _ = std::fs::remove_dir_all(store.base_dir);
+    }
+
+    #[test]
+    fn simultaneous_saves_keep_complete_snapshots() {
+        let store = temp_store();
+        let barrier = std::sync::Barrier::new(8);
+        std::thread::scope(|scope| {
+            for index in 0..8 {
+                let store = &store;
+                let barrier = &barrier;
+                scope.spawn(move || {
+                    let mut settings = AppSettings::default();
+                    settings.workspace.display_name = format!("Writer {index}");
+                    settings.workspace.description = settings.workspace.display_name.repeat(256);
+                    barrier.wait();
+                    store
+                        .save_settings(Some("shared"), &settings)
+                        .expect("save succeeds");
+                });
+            }
+        });
+
+        let loaded = store
+            .load_settings(Some("shared"))
+            .expect("complete TOML snapshot");
+        assert!(loaded.workspace.display_name.starts_with("Writer "));
+        assert_eq!(
+            loaded.workspace.description,
+            loaded.workspace.display_name.repeat(256)
+        );
+        let mut files: Vec<_> = std::fs::read_dir(store.base_dir.join("workspaces"))
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .collect();
+        files.sort();
+        assert_eq!(files, ["shared.toml", "shared.toml.lock"]);
+        std::fs::remove_dir_all(store.base_dir).expect("remove isolated test store");
     }
 
     #[test]

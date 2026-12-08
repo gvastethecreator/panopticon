@@ -140,7 +140,12 @@ fn render_hicon_to_slint_image(icon: HICON) -> Option<slint::Image> {
 
         // BGRA → RGBA conversion in a single pass, also checking for alpha.
         let mut has_alpha = false;
-        for (dst, bgra) in rgba.chunks_exact_mut(4).zip(src.chunks_exact(4)) {
+        for (dst, bgra) in rgba
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .zip(src.as_chunks::<4>().0)
+        {
             dst[0] = bgra[2]; // R
             dst[1] = bgra[1]; // G
             dst[2] = bgra[0]; // B
@@ -150,7 +155,7 @@ fn render_hicon_to_slint_image(icon: HICON) -> Option<slint::Image> {
 
         // Icons without an alpha channel: set all non-black pixels to opaque.
         if !has_alpha {
-            for chunk in rgba.chunks_exact_mut(4) {
+            for chunk in rgba.as_chunks_mut::<4>().0 {
                 if chunk[0] != 0 || chunk[1] != 0 || chunk[2] != 0 {
                     chunk[3] = 255;
                 }

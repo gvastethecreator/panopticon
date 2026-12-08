@@ -141,7 +141,7 @@ pub(crate) fn update_settings(
 ) {
     let (hwnd, settings_snapshot, workspace_name, effects) = {
         let mut state = state.borrow_mut();
-        let Some(change) = state.settings.update_persisted(mutate) else {
+        let Some(effects) = state.settings.update_persisted(mutate) else {
             return;
         };
         let _ = crate::app::action_execution::persist_settings_snapshot(&mut state);
@@ -149,7 +149,7 @@ pub(crate) fn update_settings(
             state.shell.hwnd,
             state.settings.snapshot(),
             state.workspace_name.clone(),
-            change.effects,
+            effects,
         )
     };
     if effects.startup_changed {

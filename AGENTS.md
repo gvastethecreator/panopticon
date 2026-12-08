@@ -2,28 +2,41 @@
 
 Host catalogs such as `.github/copilot-instructions.md` must point here.
 
-## Tracker
+## Agent skills
 
-GitHub Issues and Project 9 hold live state. Local mirrors live in `.scratch/panopticon/`.
+### Issue tracker
+
+GitHub Issues and Project 9 hold live state. `.scratch/panopticon/` holds synchronized local mirrors. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+`bug`, `enhancement`, `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context app. See `docs/agents/domain.md`.
 
 ## Stack
 
-- Language: Rust edition 2021. Pin: `rust-toolchain.toml` (1.96.0). Dependency MSRV: 1.92.
-- UI: Slint 1.17.1 with `accessibility`, `compat-1-2`, `raw-window-handle-06`, `backend-winit`, `renderer-skia`.
+- Language: Rust edition 2021. Pin: `rust-toolchain.toml` (1.100.1). Dependency MSRV: 1.95.
+- UI: Slint 1.19.1 with `accessibility`, `compat-1-2`, `raw-window-handle-06`, `backend-winit`, `renderer-skia`. Language edition stays 1.18 so `if` and `for` layout matches 1.17.
 - Platform: Windows 10/11 only (Win32, DWM, Shell).
-- Direct crates: `windows` 0.62.2, `rfd` 0.17.2, `toml` 1.1.4.
-- In `windows` 0.62.x many APIs take `Option<HWND>`, `Option<WPARAM>`, or `Option<LPARAM>`. `EnumWindows` callbacks return `windows::core::BOOL`.
+- Direct crates: `windows` 0.101.0, `rfd` 0.18.0, `toml` 1.2.3.
+- The `windows` 0.101 crate keeps the Win32 metadata baseline. Many APIs take `Option<HWND>`, `Option<WPARAM>`, or `Option<LPARAM>`. `EnumWindows` callbacks return `windows::core::BOOL`.
 - Product runtime is English-only. Legacy Spanish settings deserialize and normalize to English.
 
 ## Build
 
-- `cargo check --locked`
-- `cargo test --all-targets --locked`
-- `cargo clippy --all-targets --locked -- -D warnings -W clippy::pedantic`
-- `cargo fmt -- --check`
-- `cargo build --release --locked`
+Full local gate, in order. Clippy compiles every target, so the gate does not also run `cargo check`.
 
-`Justfile` and `.vscode/tasks.json` wrap the same commands. Prefer `♻️ CI` for the full local gate.
+- `cargo fmt -- --check`
+- `cargo clippy --all-targets --locked -- -D warnings -W clippy::pedantic`
+- `cargo test --all-targets --locked`
+- `cargo build --release --locked`
+- `cargo doc --no-deps --locked`
+- `cargo audit`
+
+`just ci` and `.vscode/tasks.json` `♻️ CI` run that gate. `cargo check --locked` stays available when a faster compile is enough.
 
 ## Implementation
 

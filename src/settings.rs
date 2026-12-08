@@ -2303,7 +2303,7 @@ mod tests {
         assert!(rule.preserve_aspect_ratio);
         assert!(!rule.hide_on_select);
         assert_eq!(rule.pinned_position, None);
-        assert!(rule.tags.is_empty());
+        assert_eq!(rule.tags, Vec::<String>::new());
     }
 
     #[test]
@@ -2734,7 +2734,7 @@ mod tests {
         assert!(settings.layout_custom(LayoutType::Grid).is_some());
 
         assert!(settings.delete_layout_preset("Focus Grid"));
-        assert!(settings.layout_preset_names().is_empty());
+        assert_eq!(settings.layout_preset_names(), Vec::<String>::new());
     }
 
     #[test]
@@ -2793,7 +2793,7 @@ mod tests {
         );
 
         let normalized = settings.normalized();
-        assert!(normalized.layout_presets.is_empty());
+        assert_eq!(normalized.layout_presets, std::collections::BTreeMap::new());
     }
 
     #[test]

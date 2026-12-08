@@ -191,8 +191,7 @@ pub(crate) fn handle_thumbnail_drag_ended(
                     }
                 });
 
-                let profile = state.workspace_name.clone();
-                let _ = state.settings.save(profile.as_deref());
+                let _ = super::action_execution::persist_settings_snapshot(&mut state);
 
                 true
             }

@@ -131,10 +131,10 @@ export component MainWindow inherits Window {
             }
 
             flickable := Flickable {
-                viewport-width: root.scroll-horizontal ? root.content-width * 1px : parent.width;
-                viewport-height: root.scroll-vertical ? root.content-height * 1px : parent.height;
-                viewport-x: root.viewport-x * 1px;
-                viewport-y: root.viewport-y * 1px;
+                content-width: root.scroll-horizontal ? root.content-width * 1px : parent.width;
+                content-height: root.scroll-vertical ? root.content-height * 1px : parent.height;
+                content-x: root.viewport-x * 1px;
+                content-y: root.viewport-y * 1px;
                 interactive: false;
 
                 for thumb[i] in root.thumbnails: ThumbnailCard {

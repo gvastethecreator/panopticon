@@ -57,4 +57,4 @@ clean:
     cargo clean
 
 # 🔄 Full CI pipeline
-ci: check fmt-check lint test release doc audit
+ci: fmt-check lint test release doc audit

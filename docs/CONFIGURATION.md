@@ -19,9 +19,11 @@ Panopticon stores its preferences in local TOML files. There is no database or r
 ### Fallback if `%APPDATA%` does not exist
 
 ```text
-%TEMP%\Panopticon\settings.toml
-%TEMP%\Panopticon\workspaces\<workspace>.toml
+%TEMP%\Panopticon\Panopticon\settings.toml
+%TEMP%\Panopticon\Panopticon\workspaces\<workspace>.toml
 ```
+
+Each settings file has a companion `.toml.lock` file to coordinate saves across instances. Leave it in place while Panopticon is running. The last completed save wins; changes from separate instances are not merged.
 
 ## General schema
 

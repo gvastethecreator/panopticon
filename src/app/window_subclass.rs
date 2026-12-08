@@ -345,7 +345,7 @@ fn toggle_toolbar_from_alt_hotkey() {
                 let _ = guard.settings.update_persisted(|settings| {
                     settings.show_toolbar = next_show_toolbar;
                 });
-                let _ = guard.settings.save(guard.workspace_name.as_deref());
+                let _ = super::action_execution::persist_settings_snapshot(&mut guard);
             }
             recompute_and_update_ui(&state, &window);
         });

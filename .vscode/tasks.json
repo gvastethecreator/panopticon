@@ -114,7 +114,6 @@
             "dependsOrder": "sequence",
             "dependsOn": [
                 "✅ Format check",
-                "🔍 Check",
                 "🧹 Lint",
                 "🧪 Test",
                 "🚀 Release",

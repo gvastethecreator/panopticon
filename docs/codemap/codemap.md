@@ -1,186 +1,125 @@
-# Code map · panopticon
+# Code map: panopticon
 
-generated: 2026-09-07T01:53:29Z
-commit: 0ad0595e9cdc
-scope: .
+Generated: 2026-12-08T00:12:27Z | Commit: `e42cea6e8c2c` | Schema: 2
+Generation: `2c1c8e78bd8b835145b9f09ce74aef8f8e843ef58d531fc5c4556c6e144a9227`
+Scope: . | Inventory: working-tree
+Nodes: 106 | Edges: 829 | Flows: 5
 
-counts: 20 nodes · 46 edges · 0 flows · 0 unknown
+## Coverage
+
+- Analysis: **partial**; 90 analyzed of 95 included files.
+- Configuration files: 1; omitted untracked files: 0.
+- Unresolved references and analysis limits: 30.
+- Static references and call paths do not prove runtime execution or test coverage.
 
 ## Modules
 
-- `external-dependencies` · `src/app/action_execution.rs` · external · External
-  callers: other-modules (imports), src (imports), src-app-command-palette (imports), src-app-dock (imports), src-app-dwm (imports), src-app-model-sync (imports), src-app-native-runtime (imports), src-app-presentation (imports), src-app-secondary-windows-dialogs (imports), src-app-secondary-windows-settings-window (imports), src-app-settings (imports), src-app-settings-callbacks-app-rules (imports), src-app-settings-callbacks-runtime (imports), src-app-settings-preset-sync (imports), src-app-settings-ui (imports), src-app-thumbnail-interactions (imports), src-app-tray-actions (imports), src-app-workspace (imports)
-  callees: (none)
-  tests: (none)
-  entry: src/app/action_execution.rs:panopticon
-
-- `other-modules` · `src/app/cli.rs` · module · Other Modules
-  callers: src-app (imports), src-app-command-palette (imports), src-app-settings (imports)
-  callees: external-dependencies (imports), src-app (imports), src-app-settings-callbacks-app-rules (imports), src-app-settings-callbacks-runtime (imports)
-  tests: (none)
-  entry: src/app/cli.rs:parse_startup_args_from
-
-- `src` · `src` · module · Src
-  callers: (none)
-  callees: external-dependencies (imports), src-app (imports)
-  tests: (none)
-  entry: src/lib.rs://! # Panopticon
-
-- `src-app` · `src/app` · module · Src
-  callers: other-modules (imports), src (imports), src-app-command-palette (imports), src-app-model-sync (imports), src-app-secondary-windows-dialogs (imports), src-app-secondary-windows-settings-window (imports), src-app-settings-callbacks-app-rules (imports), src-app-settings-callbacks-runtime (imports), src-app-settings-preset-sync (imports), src-app-tray-actions (imports), src-app-workspace (imports)
-  callees: other-modules (imports), src-app-command-palette (imports), src-app-dock (imports), src-app-dwm (imports), src-app-model-sync (imports), src-app-native-runtime (imports), src-app-presentation (imports), src-app-settings (imports), src-app-thumbnail-interactions (imports), src-app-tray-actions (imports), src-app-workspace (imports)
-  tests: (none)
-  entry: src/app/mod.rs://! Binary-only application helpers.
-
-- `src-app-command-palette` · `src/app/command_palette` · module · Src
-  callers: src-app (imports)
-  callees: external-dependencies (imports), other-modules (imports), src-app (imports)
-  tests: (none)
-  entry: src/app/command_palette/mod.rs:rebuild_filtered_commands
-
-- `src-app-dock` · `src/app/dock.rs` · module · Src
-  callers: src-app (imports)
-  callees: external-dependencies (imports)
-  tests: (none)
-  entry: src/app/dock.rs:fn
-
-- `src-app-dwm` · `src/app/dwm.rs` · module · Src
-  callers: src-app (imports)
-  callees: external-dependencies (imports)
-  tests: (none)
-  entry: src/app/dwm.rs:enter
-
-- `src-app-model-sync` · `src/app/model_sync.rs` · module · Src
-  callers: src-app (imports)
-  callees: external-dependencies (imports), src-app (imports)
-  tests: (none)
-  entry: src/app/model_sync.rs:enter
-
-- `src-app-native-runtime` · `src/app/native_runtime.rs` · service · Src
-  callers: src-app (imports)
-  callees: external-dependencies (imports)
-  tests: (none)
-  entry: src/app/native_runtime.rs:configured_floating_window_size
-
-- `src-app-presentation` · `src/app/presentation.rs` · module · Src
-  callers: src-app (imports)
-  callees: external-dependencies (imports)
-  tests: (none)
-  entry: src/app/presentation.rs:derive_empty_state_context
-
-- `src-app-secondary-windows-dialogs` · `src/app/secondary_windows/dialogs.rs` · module · Src
-  callers: (none)
-  callees: external-dependencies (imports), src-app (imports)
-  tests: (none)
-  entry: src/app/secondary_windows/dialogs.rs:sync_about_window_from_state
-
-- `src-app-secondary-windows-settings-window` · `src/app/secondary_windows/settings_window.rs` · module · Src
-  callers: (none)
-  callees: external-dependencies (imports), src-app (imports)
-  tests: (none)
-  entry: src/app/secondary_windows/settings_window.rs:enter
-
-- `src-app-settings` · `src/app/settings` · module · Src
-  callers: src-app (imports)
-  callees: external-dependencies (imports), other-modules (imports), src-app-settings-preset-sync (imports), src-app-settings-ui (imports)
-  tests: (none)
-  entry: src/app/settings/mod.rs:parse_rgb_hex
-
-- `src-app-settings-callbacks-app-rules` · `src/app/settings/callbacks/app_rules.rs` · module · Src
-  callers: other-modules (imports)
-  callees: external-dependencies (imports), src-app (imports)
-  tests: (none)
-  entry: src/app/settings/callbacks/app_rules.rs:register_app_rules_select_app_callback
-
-- `src-app-settings-callbacks-runtime` · `src/app/settings/callbacks/runtime.rs` · service · Src
-  callers: other-modules (imports)
-  callees: external-dependencies (imports), src-app (imports)
-  tests: (none)
-  entry: src/app/settings/callbacks/runtime.rs:register_open_about_callback
-
-- `src-app-settings-preset-sync` · `src/app/settings/preset_sync.rs` · module · Src
-  callers: src-app-settings (imports)
-  callees: external-dependencies (imports), src-app (imports)
-  tests: (none)
-  entry: src/app/settings/preset_sync.rs:persistence_feedback
-
-- `src-app-settings-ui` · `src/app/settings/ui.rs` · interface · Src
-  callers: src-app-settings (imports)
-  callees: external-dependencies (imports)
-  tests: (none)
-  entry: src/app/settings/ui.rs:MAX_THEME_PREVIEW_CARDS
-
-- `src-app-thumbnail-interactions` · `src/app/thumbnail_interactions.rs` · module · Src
-  callers: src-app (imports)
-  callees: external-dependencies (imports)
-  tests: (none)
-  entry: src/app/thumbnail_interactions.rs:KillProcessError
-
-- `src-app-tray-actions` · `src/app/tray_actions.rs` · module · Src
-  callers: src-app (imports)
-  callees: external-dependencies (imports), src-app (imports)
-  tests: (none)
-  entry: src/app/tray_actions.rs:app_action_for_tray_action
-
-- `src-app-workspace` · `src/app/workspace.rs` · module · Src
-  callers: src-app (imports)
-  callees: external-dependencies (imports), src-app (imports)
-  tests: (none)
-  entry: src/app/workspace.rs:workspace_status_summary
+- `Cargo.toml` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
+- `build.rs` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
+- `external:rust:anyhow` | external | External | callers: src/app/startup.rs, src/app/tray/icons.rs, src/app/tray/notify.rs | callees: none | tests: 0 | entry: none
+- `external:rust:panopticon` | external | External | callers: src/app/action_execution.rs, src/app/action_handlers.rs, src/app/actions.rs, src/app/animation_engine.rs | callees: none | tests: 4 | entry: none
+- `external:rust:raw_window_handle` | external | External | callers: src/app/native_runtime.rs | callees: none | tests: 0 | entry: none
+- `external:rust:serde` | external | External | callers: src/app/updates.rs, src/i18n.rs, src/layout.rs, src/settings.rs | callees: none | tests: 0 | entry: none
+- `external:rust:slint` | external | External | callers: src/app/command_palette/mod.rs, src/app/command_palette/mod.rs, src/app/dwm.rs, src/app/layout_actions.rs | callees: none | tests: 0 | entry: none
+- `external:rust:slint_generated` | external | External | callers: src/main.rs | callees: none | tests: 0 | entry: none
+- `external:rust:std` | external | External | callers: src/app/action_execution.rs, src/app/action_handlers.rs, src/app/actions.rs, src/app/animation_engine.rs | callees: none | tests: 2 | entry: none
+- `external:rust:thiserror` | external | External | callers: src/error.rs | callees: none | tests: 0 | entry: none
+- `external:rust:tracing_appender` | external | External | callers: src/logging.rs, src/logging.rs | callees: none | tests: 0 | entry: none
+- `external:rust:tracing_subscriber` | external | External | callers: src/logging.rs, src/logging.rs | callees: none | tests: 0 | entry: none
+- `external:rust:windows` | external | External | callers: src/app/actions.rs, src/app/animation_engine.rs, src/app/animation_engine.rs, src/app/dock.rs | callees: none | tests: 2 | entry: none
+- `scripts/Build-StoreAssets.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
+- `scripts/Build-StoreMsix.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
+- `scripts/Set-StoreIdentity.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
+- `scripts/Test-StoreReadiness.ps1` | module | Repository | callers: none | callees: none | tests: 0 | entry: none
+- `src/app/action_execution.rs` | module | Repository | callers: src/app/action_handlers.rs, src/app/actions.rs, src/app/actions.rs, src/app/layout_actions.rs | callees: external:rust:panopticon, external:rust:std, src/app/dock.rs, src/app/dock.rs | tests: 0 | entry: none
+- `src/app/action_handlers.rs` | module | Repository | callers: src/app/actions.rs, src/app/actions.rs, src/app/mod.rs | callees: external:rust:panopticon, external:rust:std, src/app/action_execution.rs, src/lib.rs | tests: 0 | entry: none
+- `src/app/actions.rs` | module | Repository | callers: src/app/command_palette/mod.rs, src/app/command_palette/mod.rs, src/app/keyboard_actions.rs, src/app/keyboard_actions.rs | callees: external:rust:panopticon, external:rust:std, external:rust:windows, src/app/action_execution.rs | tests: 0 | entry: none
+- Showing 20 of 106 nodes. Query `impact --module <path>` or open the HTML hierarchy for the rest.
 
 ## Edges
 
-- other-modules -> external-dependencies · imports
-- other-modules -> src-app · imports
-- other-modules -> src-app-settings-callbacks-app-rules · imports
-- other-modules -> src-app-settings-callbacks-runtime · imports
-- src -> external-dependencies · imports
-- src -> src-app · imports
-- src-app -> other-modules · imports
-- src-app -> src-app-command-palette · imports
-- src-app -> src-app-dock · imports
-- src-app -> src-app-dwm · imports
-- src-app -> src-app-model-sync · imports
-- src-app -> src-app-native-runtime · imports
-- src-app -> src-app-presentation · imports
-- src-app -> src-app-settings · imports
-- src-app -> src-app-thumbnail-interactions · imports
-- src-app -> src-app-tray-actions · imports
-- src-app -> src-app-workspace · imports
-- src-app-command-palette -> external-dependencies · imports
-- src-app-command-palette -> other-modules · imports
-- src-app-command-palette -> src-app · imports
-- src-app-dock -> external-dependencies · imports
-- src-app-dwm -> external-dependencies · imports
-- src-app-model-sync -> external-dependencies · imports
-- src-app-model-sync -> src-app · imports
-- src-app-native-runtime -> external-dependencies · imports
-- src-app-presentation -> external-dependencies · imports
-- src-app-secondary-windows-dialogs -> external-dependencies · imports
-- src-app-secondary-windows-dialogs -> src-app · imports
-- src-app-secondary-windows-settings-window -> external-dependencies · imports
-- src-app-secondary-windows-settings-window -> src-app · imports
-- src-app-settings -> external-dependencies · imports
-- src-app-settings -> other-modules · imports
-- src-app-settings -> src-app-settings-preset-sync · imports
-- src-app-settings -> src-app-settings-ui · imports
-- src-app-settings-callbacks-app-rules -> external-dependencies · imports
-- src-app-settings-callbacks-app-rules -> src-app · imports
-- src-app-settings-callbacks-runtime -> external-dependencies · imports
-- src-app-settings-callbacks-runtime -> src-app · imports
-- src-app-settings-preset-sync -> external-dependencies · imports
-- src-app-settings-preset-sync -> src-app · imports
-- src-app-settings-ui -> external-dependencies · imports
-- src-app-thumbnail-interactions -> external-dependencies · imports
-- src-app-tray-actions -> external-dependencies · imports
-- src-app-tray-actions -> src-app · imports
-- src-app-workspace -> external-dependencies · imports
-- src-app-workspace -> src-app · imports
+- `src/app/action_execution.rs` -> `external:rust:panopticon` | imports
+- `src/app/action_execution.rs` -> `external:rust:std` | imports
+- `src/app/action_execution.rs` -> `src/app/dock.rs` | calls
+- `src/app/action_execution.rs` -> `src/app/dock.rs` | imports
+- `src/app/action_execution.rs` -> `src/app/global_hotkey.rs` | calls
+- `src/app/action_execution.rs` -> `src/app/global_hotkey.rs` | imports
+- `src/app/action_execution.rs` -> `src/app/native_runtime.rs` | calls
+- `src/app/action_execution.rs` -> `src/app/native_runtime.rs` | imports
+- `src/app/action_execution.rs` -> `src/app/runtime_support.rs` | calls
+- `src/app/action_execution.rs` -> `src/app/runtime_support.rs` | imports
+- `src/app/action_execution.rs` -> `src/app/secondary_windows.rs` | calls
+- `src/app/action_execution.rs` -> `src/app/secondary_windows.rs` | imports
+- `src/app/action_execution.rs` -> `src/app/secondary_windows/settings_window.rs` | calls
+- `src/app/action_execution.rs` -> `src/app/settings/apply_effects.rs` | imports
+- `src/app/action_execution.rs` -> `src/app/startup.rs` | calls
+- `src/app/action_execution.rs` -> `src/app/startup.rs` | imports
+- `src/app/action_execution.rs` -> `src/app/ui_translations.rs` | calls
+- `src/app/action_execution.rs` -> `src/app/ui_translations.rs` | imports
+- `src/app/action_execution.rs` -> `src/app/window_sync.rs` | calls
+- `src/app/action_execution.rs` -> `src/app/window_sync.rs` | imports
+- `src/app/action_execution.rs` -> `src/lib.rs` | imports
+- `src/app/action_handlers.rs` -> `external:rust:panopticon` | imports
+- `src/app/action_handlers.rs` -> `external:rust:std` | imports
+- `src/app/action_handlers.rs` -> `src/app/action_execution.rs` | calls
+- `src/app/action_handlers.rs` -> `src/lib.rs` | imports
+- `src/app/actions.rs` -> `external:rust:panopticon` | imports
+- `src/app/actions.rs` -> `external:rust:std` | imports
+- `src/app/actions.rs` -> `external:rust:windows` | imports
+- `src/app/actions.rs` -> `src/app/action_execution.rs` | calls
+- `src/app/actions.rs` -> `src/app/action_execution.rs` | imports
+- `src/app/actions.rs` -> `src/app/action_handlers.rs` | calls
+- `src/app/actions.rs` -> `src/app/action_handlers.rs` | imports
+- `src/app/actions.rs` -> `src/app/command_palette/mod.rs` | calls
+- `src/app/actions.rs` -> `src/app/command_palette/mod.rs` | imports
+- `src/app/actions.rs` -> `src/app/layout_actions.rs` | calls
+- `src/app/actions.rs` -> `src/app/layout_actions.rs` | imports
+- `src/app/actions.rs` -> `src/app/runtime_effects.rs` | calls
+- `src/app/actions.rs` -> `src/app/runtime_effects.rs` | imports
+- `src/app/actions.rs` -> `src/app/secondary_windows.rs` | calls
+- `src/app/actions.rs` -> `src/app/secondary_windows.rs` | imports
+- `src/app/actions.rs` -> `src/app/secondary_windows/settings_window.rs` | calls
+- `src/app/actions.rs` -> `src/app/tray_actions.rs` | calls
+- `src/app/actions.rs` -> `src/app/tray_actions.rs` | imports
+- `src/app/actions.rs` -> `src/app/workspace.rs` | calls
+- `src/app/actions.rs` -> `src/lib.rs` | imports
+- `src/app/animation_engine.rs` -> `external:rust:panopticon` | imports
+- `src/app/animation_engine.rs` -> `external:rust:std` | calls
+- `src/app/animation_engine.rs` -> `external:rust:std` | imports
+- `src/app/animation_engine.rs` -> `external:rust:windows` | calls
+- `src/app/animation_engine.rs` -> `external:rust:windows` | imports
+- Showing 50 of 829 edges; JSON contains every edge and its evidence.
 
 ## Unknown
 
-- none
+- `scripts/Build-StoreAssets.ps1:1`: unsupported-language (.ps1)
+- `scripts/Build-StoreMsix.ps1:1`: unsupported-language (.ps1)
+- `scripts/Set-StoreIdentity.ps1:1`: unsupported-language (.ps1)
+- `scripts/Test-StoreReadiness.ps1:1`: unsupported-language (.ps1)
+- `src/app/animation_engine.rs:94`: call-target-symbol-not-resolved (ManagedWindowPreview)
+- `src/app/command_palette/mod.rs:61`: call-target-symbol-not-resolved (CommandPaletteWindow)
+- `src/app/layout_pipeline.rs:119`: call-target-symbol-not-resolved (ManagedWindowPreview)
+- `src/app/managed_window_lifecycle.rs:44`: call-target-symbol-not-resolved (ManagedWindowPreview)
+- `src/app/managed_window_reconcile.rs:19`: call-target-symbol-not-resolved (ManagedWindow)
+- `src/app/runtime_effects.rs:41`: call-target-symbol-not-resolved (queue_exit_request)
+- `src/app/runtime_loop.rs:107`: call-target-symbol-not-resolved (crate)
+- `src/app/secondary_windows/dialogs.rs:51`: call-target-symbol-not-resolved (AboutWindow)
 
 ## Flows
 
-- none
+- Rust main: `src/main.rs` -> `src/app/settings_state.rs` | Static call path reaches src/app/settings_state.rs:new
+- Rust main: `src/main.rs` -> `src/app/ui_callbacks.rs` -> `src/app/thumbnail_interactions.rs` -> `src/app/window_menu.rs` -> `src/app/menu_utils.rs` | Static call path reaches src/app/menu_utils.rs:encode_wide
+- Rust main: `src/main.rs` -> `src/app/ui_callbacks.rs` -> `src/app/thumbnail_interactions.rs` | Static call path reaches src/app/thumbnail_interactions.rs:activate_window
+- Rust main: `src/main.rs` -> `src/app/presentation.rs` -> `src/app/settings/ui.rs` | Static call path reaches src/app/settings/ui.rs:background_fit_to_index
+- Rust main: `src/main.rs` -> `src/app/ui_callbacks.rs` -> `src/app/thumbnail_interactions.rs` -> `src/app/icon.rs` | Static call path reaches src/app/icon.rs:bilinear_sample_rgba
+
+## Architecture changes
+
+- Nodes: +0 / -0; edges: +0 / -0.
+- Boundary changes: 0; new cycles: 0.
+
+## Read next
+
+- Use `status` before relying on this generation.
+- Use `impact --changed` for possible impact and related test evidence.
+- Use `diff --before <model> --after <model>` for architecture changes.

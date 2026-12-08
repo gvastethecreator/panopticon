@@ -24,7 +24,7 @@ pub(crate) fn cycle_layout(state: &Rc<RefCell<AppState>>) {
     let _ = state.settings.update_persisted(|settings| {
         settings.initial_layout = next_layout;
     });
-    let _ = state.settings.save(state.workspace_name.as_deref());
+    let _ = super::action_execution::persist_settings_snapshot(&mut state);
 }
 
 pub(crate) fn set_layout(
@@ -45,7 +45,7 @@ pub(crate) fn set_layout(
             settings.initial_layout = layout;
         });
         state_ref.window_collection.drag_separator = None;
-        let _ = state_ref.settings.save(state_ref.workspace_name.as_deref());
+        let _ = super::action_execution::persist_settings_snapshot(&mut state_ref);
     }
     refresh_ui(state, weak);
 }
@@ -56,7 +56,7 @@ pub(crate) fn reset_layout_custom(state: &Rc<RefCell<AppState>>) {
     let _ = state.settings.update_persisted(|settings| {
         settings.clear_layout_custom(layout);
     });
-    let _ = state.settings.save(state.workspace_name.as_deref());
+    let _ = super::action_execution::persist_settings_snapshot(&mut state);
 }
 
 pub(crate) fn handle_resize_drag_start(
@@ -203,7 +203,7 @@ pub(crate) fn handle_resize_drag_end(
 ) {
     let mut state_ref = state.borrow_mut();
     state_ref.window_collection.drag_separator = None;
-    let _ = state_ref.settings.save(state_ref.workspace_name.as_deref());
+    let _ = super::action_execution::persist_settings_snapshot(&mut state_ref);
     drop(state_ref);
 
     if let Some(window) = weak.upgrade() {
