@@ -161,7 +161,7 @@ row_ratios = [0.6, 0.4]
 | `toolbar_position` | `ToolbarPosition` | `bottom` | places the status bar on top or bottom | values: `top`, `bottom`; only matters when `show_toolbar = true` |
 | `show_window_info` | `bool` | `true` | shows title/app on the thumbnail | affects the usable thumbnail height |
 | `start_in_tray` | `bool` | `false` | starts hidden | releases thumbnails before hiding |
-| `run_at_startup` | `bool` | `false` | registers Panopticon in the current user Windows startup sequence | implemented through `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` |
+| `run_at_startup` | `bool` | `false` | registers Panopticon in the current user Windows startup sequence | direct builds use `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; Store builds use the package startup task, which launches the default workspace |
 | `background_image_path` | `Option<String>` | `None` | draws an image behind the dashboard | silently cleared on load failure |
 | `background_image_fit` | `BackgroundImageFit` | `Cover` | scales the dashboard background image | values: `cover`, `contain`, `fill`, `preserve` |
 | `background_image_opacity_pct` | `u8` | `25` | controls the dashboard background-image opacity | clamped to `0..=100`; `0` keeps the file configured but makes it visually transparent |
