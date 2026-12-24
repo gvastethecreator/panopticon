@@ -153,7 +153,7 @@ pub(crate) fn update_settings(
         )
     };
     if effects.startup_changed {
-        crate::app::startup::sync_run_at_startup(
+        crate::app::startup::apply_run_at_startup(
             settings_snapshot.run_at_startup,
             workspace_name.as_deref(),
         );
