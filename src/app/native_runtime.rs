@@ -8,6 +8,9 @@ use panopticon::settings::AppSettings;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::{ComponentHandle, LogicalSize};
 use windows::Win32::Foundation::HWND;
+use windows::Win32::UI::WindowsAndMessaging::{
+    GetSystemMetrics, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN,
+};
 
 use super::dock::{
     apply_dock_mode, apply_topmost_mode, apply_window_appearance, center_window_on_owner_monitor,
@@ -110,6 +113,13 @@ pub(crate) fn apply_configured_main_window_size(win: &MainWindow, settings: &App
     let Some(target_size) = configured_floating_window_size(current_size, settings) else {
         return false;
     };
+    let target_size = match largest_monitor_size(win.window().scale_factor()) {
+        Some(limit) => LogicalSize::new(
+            target_size.width.min(limit.width),
+            target_size.height.min(limit.height),
+        ),
+        None => target_size,
+    };
 
     if (target_size.width - current_size.width).abs() < 0.5
         && (target_size.height - current_size.height).abs() < 0.5
@@ -119,6 +129,20 @@ pub(crate) fn apply_configured_main_window_size(win: &MainWindow, settings: &App
 
     win.window().set_size(target_size);
     true
+}
+
+/// Upper bound for a restored window size: the whole virtual desktop, so a size
+/// saved on a larger or since-detached monitor cannot push the window out of reach.
+fn largest_monitor_size(scale_factor: f32) -> Option<LogicalSize> {
+    // SAFETY: system-metric queries have no preconditions.
+    let (width, height) = unsafe {
+        (
+            GetSystemMetrics(SM_CXVIRTUALSCREEN),
+            GetSystemMetrics(SM_CYVIRTUALSCREEN),
+        )
+    };
+    (width > 0 && height > 0 && scale_factor > 0.0)
+        .then(|| LogicalSize::new(width as f32 / scale_factor, height as f32 / scale_factor))
 }
 
 fn configured_floating_window_size(

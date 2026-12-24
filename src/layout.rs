@@ -1067,8 +1067,16 @@ pub fn apply_separator_drag(
     }
     let a = ratios[ratio_index];
     let b = ratios[ratio_index + 1];
-    let new_a = (a + delta_fraction).clamp(min_fraction, a + b - min_fraction);
-    let new_b = a + b - new_a;
+    let pair = a + b;
+    if !pair.is_finite() || pair <= 0.0 || !delta_fraction.is_finite() {
+        return;
+    }
+    // Small or persisted ratios can leave less than two minimum cells, and
+    // `f64::clamp` panics when the lower bound exceeds the upper one.
+    let lower = min_fraction.min(pair / 2.0);
+    let upper = (pair - lower).max(lower);
+    let new_a = (a + delta_fraction).clamp(lower, upper);
+    let new_b = pair - new_a;
     ratios[ratio_index] = new_a;
     ratios[ratio_index + 1] = new_b;
 }
@@ -1097,13 +1105,20 @@ pub fn apply_separator_drag_grouped(
 
     let left_sum: f64 = ratios[..left_len].iter().sum();
     let right_sum: f64 = ratios[left_len..].iter().sum();
-    if left_sum <= 0.0 || right_sum <= 0.0 {
+    if !left_sum.is_finite()
+        || !right_sum.is_finite()
+        || left_sum <= 0.0
+        || right_sum <= 0.0
+        || !delta_fraction.is_finite()
+    {
         return;
     }
 
+    // With many cells the requested minimum no longer fits inside the strip.
+    let min_fraction = min_fraction.min(1.0 / ratios.len() as f64);
     let min_left = min_fraction * left_len as f64;
-    let min_right = min_fraction * right_len as f64;
-    let new_left_sum = (left_sum + delta_fraction).clamp(min_left, 1.0 - min_right);
+    let max_left = (1.0 - min_fraction * right_len as f64).max(min_left);
+    let new_left_sum = (left_sum + delta_fraction).clamp(min_left, max_left);
     let new_right_sum = 1.0 - new_left_sum;
     let left_scale = new_left_sum / left_sum;
     let right_scale = new_right_sum / right_sum;

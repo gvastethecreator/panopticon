@@ -472,3 +472,25 @@ fn grid_full_grid_keeps_full_separator_extents() {
         "full grid: horiz should span full width"
     );
 }
+
+#[test]
+fn grouped_drag_survives_more_cells_than_the_minimum_fraction_allows() {
+    let mut ratios = vec![1.0 / 64.0; 64];
+    panopticon::layout::apply_separator_drag_grouped(&mut ratios, 10, 0.5, 0.03);
+
+    assert!(ratios.iter().all(|ratio| ratio.is_finite() && *ratio > 0.0));
+    assert!((ratios.iter().sum::<f64>() - 1.0).abs() < 1e-9);
+}
+
+#[test]
+fn drag_survives_tiny_or_non_finite_persisted_ratios() {
+    let mut tiny = vec![0.01, 0.01, 0.98];
+    apply_separator_drag(&mut tiny, 0, 0.2, 0.03);
+    assert!(tiny.iter().all(|ratio| ratio.is_finite() && *ratio >= 0.0));
+    assert!((tiny.iter().sum::<f64>() - 1.0).abs() < 1e-9);
+
+    let mut corrupt = vec![f64::NAN, 0.5];
+    apply_separator_drag(&mut corrupt, 0, 0.1, 0.03);
+    panopticon::layout::apply_separator_drag_grouped(&mut corrupt, 0, 0.1, 0.03);
+    assert!(corrupt[0].is_nan());
+}
