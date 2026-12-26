@@ -1,20 +1,6 @@
 # Panopticon agent rules
 
-Host catalogs such as `.github/copilot-instructions.md` must point here.
 
-## Agent skills
-
-### Issue tracker
-
-GitHub Issues and Project 9 hold live state. `.scratch/panopticon/` holds synchronized local mirrors. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-`bug`, `enhancement`, `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context app. See `docs/agents/domain.md`.
 
 ## Stack
 
