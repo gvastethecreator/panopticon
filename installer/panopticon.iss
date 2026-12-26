@@ -91,7 +91,46 @@ Filename: "{app}\panopticon.exe"; \
 [UninstallDelete]
 ; Remove user-generated state and logs so uninstall actually cleans up the app.
 Type: filesandordirs; Name: "{userappdata}\Panopticon"
-Type: filesandordirs; Name: "{tmp}\Panopticon"
-Type: filesandordirs; Name: "{tmp}\panopticon"
+; {tmp} is Setup's private scratch directory; the app logs under the user's %TEMP%.
+Type: filesandordirs; Name: "{%TEMP}\panopticon"
 ; Remove the install directory if the regular uninstaller cleanup emptied it.
 Type: dirifempty; Name: "{app}"
+
+; ---------------------------------------------------------------------------
+[Code]
+function InitializeUninstall: Boolean;
+begin
+  Result := True;
+  while CheckForMutexes('PanopticonRunning') do
+    if SuppressibleMsgBox('Panopticon is still running. Exit it from the tray icon, then click OK.',
+      mbError, MB_OKCANCEL, IDCANCEL) = IDCANCEL then
+    begin
+      Result := False;
+      Exit;
+    end;
+end;
+
+// On upgrades, show the startup task as it currently is, so reinstalling does
+// not re-enable a launch-at-login entry the user turned off inside the app.
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (CurPageID = wpSelectTasks) and FileExists(ExpandConstant('{app}\panopticon.exe')) then
+  begin
+    if RegValueExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Panopticon') then
+      WizardSelectTasks('startuptask')
+    else
+      WizardSelectTasks('!startuptask');
+  end;
+end;
+
+// The app can register itself at login without the installer task, so remove
+// any entry that points into this installation.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Command: String;
+begin
+  if (CurUninstallStep = usUninstall) and
+    RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Panopticon', Command) and
+    (Pos(Lowercase(ExpandConstant('{app}\panopticon.exe')), Lowercase(Command)) > 0) then
+    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Panopticon');
+end;

@@ -171,6 +171,7 @@ impl WorkspaceStore {
             .truncate(false)
             .open(path.with_extension("toml.lock"))?;
         write_lock.lock()?;
+        preserve_unreadable_settings(&path)?;
         let temp_path = path.with_extension("toml.tmp");
         let mut file = std::fs::File::create(&temp_path)?;
         let result = (|| {
@@ -268,6 +269,33 @@ impl WorkspaceStore {
         std::fs::remove_file(path)?;
         Ok(())
     }
+}
+
+/// Copy an existing settings file that can no longer be loaded before a save
+/// replaces it, so a hand-edit typo or a newer schema never destroys user data.
+fn preserve_unreadable_settings(path: &std::path::Path) -> Result<()> {
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error.into()),
+    };
+    let loadable = std::str::from_utf8(&bytes)
+        .is_ok_and(|contents| toml::from_str::<AppSettings>(contents).is_ok());
+    if loadable {
+        return Ok(());
+    }
+
+    let unix_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_millis());
+    let backup_path = path.with_extension(format!("toml.corrupt-{unix_ms}.bak"));
+    std::fs::write(&backup_path, &bytes)?;
+    tracing::warn!(
+        path = %path.display(),
+        backup = %backup_path.display(),
+        "settings file could not be loaded; kept a backup before replacing it"
+    );
+    Ok(())
 }
 
 fn replace_file_atomically(
@@ -385,6 +413,36 @@ mod tests {
         assert_eq!(loaded.workspace.display_name, "Studio");
         assert_eq!(loaded.workspace.description, "Primary workspace");
         assert!(loaded.workspace.updated_unix_ms.is_some());
+
+        let _ = std::fs::remove_dir_all(store.base_dir);
+    }
+
+    #[test]
+    fn saving_over_a_corrupt_file_keeps_a_backup_of_it() {
+        let store = temp_store();
+        std::fs::create_dir_all(&store.base_dir).expect("store dir should be creatable");
+        let corrupt = b"show_toolbar = maybe\n\xff";
+        std::fs::write(store.path_for(None), corrupt).expect("corrupt file should write");
+
+        assert!(store.load_settings(None).is_err());
+        store
+            .save_settings(None, &AppSettings::default())
+            .expect("save should recover");
+        store
+            .save_settings(None, &AppSettings::default())
+            .expect("healthy file saves without another backup");
+
+        assert!(store.load_settings(None).is_ok());
+        let backups: Vec<_> = std::fs::read_dir(&store.base_dir)
+            .expect("store dir should list")
+            .filter_map(std::result::Result::ok)
+            .filter(|entry| entry.file_name().to_string_lossy().ends_with(".bak"))
+            .collect();
+        assert_eq!(backups.len(), 1);
+        assert_eq!(
+            std::fs::read(backups[0].path()).expect("backup should read"),
+            corrupt
+        );
 
         let _ = std::fs::remove_dir_all(store.base_dir);
     }

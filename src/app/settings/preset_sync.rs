@@ -200,6 +200,9 @@ pub(crate) fn populate_hidden_apps(window: &SettingsWindow, runtime: &RuntimeUiO
 }
 
 fn localized_update_status_text(status: &crate::UpdateStatus) -> String {
+    if crate::app::distribution::updates_managed_by_store() {
+        return panopticon::i18n::t("settings.update_status.store_managed").to_owned();
+    }
     match status {
         crate::UpdateStatus::Idle => panopticon::i18n::t("settings.update_status.idle").to_owned(),
         crate::UpdateStatus::Checking => {

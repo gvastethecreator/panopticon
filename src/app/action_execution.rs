@@ -131,7 +131,7 @@ pub(crate) fn apply_settings_runtime_update(
     }
 
     if runtime_update.effects.startup_changed {
-        startup::sync_run_at_startup(
+        startup::apply_run_at_startup(
             runtime_update.settings.run_at_startup,
             runtime_update.workspace_name.as_deref(),
         );

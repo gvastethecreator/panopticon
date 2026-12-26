@@ -9,6 +9,11 @@ param(
     [Parameter()]
     [switch] $SkipTests,
 
+    # Packages with the non-production identity from store-identity.json, so CI
+    # can build and inspect an MSIX before Partner Center reserves the real one.
+    [Parameter()]
+    [switch] $DevelopmentIdentity,
+
     [Parameter()]
     [string] $PackageCertificateKeyFile = $env:PANOPTICON_STORE_CERTIFICATE_PATH,
 
@@ -34,9 +39,12 @@ $templatePath = Join-Path $repoRoot 'packaging\msix\AppxManifest.template.xml'
 $cargoPath = Join-Path $repoRoot 'Cargo.toml'
 $readinessScript = Join-Path $PSScriptRoot 'Test-StoreReadiness.ps1'
 $assetScript = Join-Path $PSScriptRoot 'Build-StoreAssets.ps1'
+$inspectScript = Join-Path $PSScriptRoot 'Test-MsixPackage.ps1'
+. (Join-Path $PSScriptRoot 'StoreVersion.ps1')
 
 if (-not $OutputDirectory) {
-    $OutputDirectory = Join-Path $repoRoot 'artifacts\store\x64'
+    $folder = if ($DevelopmentIdentity) { 'dev-x64' } else { 'x64' }
+    $OutputDirectory = Join-Path $repoRoot "artifacts\store\$folder"
 }
 elseif (-not [System.IO.Path]::IsPathRooted($OutputDirectory)) {
     $OutputDirectory = Join-Path $repoRoot $OutputDirectory
@@ -46,7 +54,7 @@ $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 $storeRoot = [System.IO.Path]::GetFullPath((Join-Path $repoRoot 'artifacts\store'))
 $workRoot = Join-Path $storeRoot 'work\x64'
 $stagingRoot = Join-Path $workRoot 'staging'
-$cargoTarget = Join-Path $workRoot 'cargo-target'
+$cargoTarget = Join-Path $repoRoot 'target\store'
 
 function Invoke-External {
     param(
@@ -100,7 +108,7 @@ function Resolve-WindowsSdkTool {
 
     $versions = Get-ChildItem -LiteralPath $kitsRoot -Directory |
         Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' } |
-        Sort-Object Name -Descending
+        Sort-Object { [version] $_.Name } -Descending
 
     foreach ($version in $versions) {
         foreach ($architecture in @('x64', 'x86')) {
@@ -171,23 +179,28 @@ function Escape-XmlValue {
     return [System.Security.SecurityElement]::Escape($Value)
 }
 
-& $readinessScript -RequireReservedIdentity
+& $readinessScript -RequireReservedIdentity:(-not $DevelopmentIdentity)
 if ($LASTEXITCODE -ne 0) {
-    throw 'Reserved Partner Center identity and Store readiness are required.'
+    throw 'Store readiness failed. Submission packages also require a reserved Partner Center identity.'
 }
 
 $identity = Get-Content -LiteralPath $identityPath -Raw | ConvertFrom-Json
-$cargoText = Get-Content -LiteralPath $cargoPath -Raw
-if ($cargoText -notmatch '(?m)^version\s*=\s*"(?<version>\d+\.\d+\.\d+)"') {
-    throw 'Could not parse the package version from Cargo.toml.'
-}
-$cargoVersion = $Matches.version
-$packageVersion = "$cargoVersion.0"
+$cargoVersion = Get-CargoPackageVersion -CargoTomlPath $cargoPath
+$packageVersion = ConvertTo-MsixVersion -CargoVersion $cargoVersion
 
-$packageName = [string] $identity.packageIdentity.name
-$publisher = [string] $identity.packageIdentity.publisher
-$publisherDisplayName = [string] $identity.packageIdentity.publisherDisplayName
-$storeId = [string] $identity.store.productId
+if ($DevelopmentIdentity) {
+    $packageIdentity = $identity.developmentIdentity
+    $storeId = $null
+    $packageSuffix = 'dev-unsubmittable'
+}
+else {
+    $packageIdentity = $identity.packageIdentity
+    $storeId = [string] $identity.store.productId
+    $packageSuffix = 'store'
+}
+$packageName = [string] $packageIdentity.name
+$publisher = [string] $packageIdentity.publisher
+$publisherDisplayName = [string] $packageIdentity.publisherDisplayName
 
 $certificateState = $null
 $temporaryCertificate = $false
@@ -280,9 +293,6 @@ try {
 
     $assetsPath = Join-Path $stagingRoot 'Assets'
     & $assetScript -OutputDirectory $assetsPath
-    if ($LASTEXITCODE -ne 0) {
-        throw 'Store asset generation failed.'
-    }
 
     $manifestText = Get-Content -LiteralPath $templatePath -Raw
     $manifestText = $manifestText.Replace('__PACKAGE_NAME__', (Escape-XmlValue $packageName))
@@ -300,8 +310,29 @@ try {
 
     $resolvedMakeAppx = Resolve-WindowsSdkTool -ToolName 'MakeAppx' -ExplicitPath $MakeAppxPath
     $resolvedSignTool = Resolve-WindowsSdkTool -ToolName 'SignTool' -ExplicitPath $SignToolPath
+    $resolvedMakePri = Resolve-WindowsSdkTool -ToolName 'MakePri' -ExplicitPath $null
 
-    $packagePath = Join-Path $OutputDirectory "Panopticon-$cargoVersion-windows-x64-store.msix"
+    # resources.pri is what makes Windows pick the unplated, size-qualified icons.
+    $priConfigPath = Join-Path $workRoot 'priconfig.xml'
+    Invoke-External -Name 'Create resource index config' -FilePath $resolvedMakePri -Arguments @(
+        'createconfig', '/cf', $priConfigPath, '/dq', 'en-US', '/o'
+    )
+    [xml] $priConfig = Get-Content -LiteralPath $priConfigPath -Raw
+    $packagingNode = $priConfig.SelectSingleNode('/resources/packaging')
+    if ($packagingNode) {
+        [void] $packagingNode.ParentNode.RemoveChild($packagingNode)
+        $priConfig.Save($priConfigPath)
+    }
+    Invoke-External -Name 'Index package resources' -FilePath $resolvedMakePri -Arguments @(
+        'new',
+        '/pr', $stagingRoot,
+        '/cf', $priConfigPath,
+        '/mn', $manifestPath,
+        '/of', (Join-Path $stagingRoot 'resources.pri'),
+        '/o'
+    )
+
+    $packagePath = Join-Path $OutputDirectory "Panopticon-$cargoVersion-windows-x64-$packageSuffix.msix"
     Invoke-External -Name 'Pack MSIX' -FilePath $resolvedMakeAppx -Arguments @(
         'pack',
         '/d', $stagingRoot,
@@ -335,32 +366,7 @@ try {
         throw "MSIX signer '$($signature.SignerCertificate.Subject)' does not match publisher '$publisher'."
     }
 
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $archive = [System.IO.Compression.ZipFile]::OpenRead($packagePath)
-    try {
-        $entries = @($archive.Entries | ForEach-Object { $_.FullName.Replace('/', '\') })
-    }
-    finally {
-        $archive.Dispose()
-    }
-
-    $requiredEntries = @(
-        'AppxManifest.xml',
-        'AppxBlockMap.xml',
-        'AppxSignature.p7x',
-        'panopticon.exe',
-        'LICENSE',
-        'README.md',
-        'Assets\StoreLogo.png',
-        'Assets\Square44x44Logo.png',
-        'Assets\Square150x150Logo.png',
-        'Assets\Wide310x150Logo.png',
-        'Assets\SplashScreen.png'
-    )
-    $missingEntries = @($requiredEntries | Where-Object { $entries -notcontains $_ })
-    if ($missingEntries.Count -gt 0) {
-        throw "The generated MSIX is missing required entries: $($missingEntries -join ', ')"
-    }
+    & $inspectScript -PackagePath $packagePath -ExpectedVersion $packageVersion -MakeAppxPath $resolvedMakeAppx
 
     $sourceCommit = (& git -C $repoRoot rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0) {
@@ -374,6 +380,7 @@ try {
         sourceCommit = $sourceCommit
         cargoVersion = $cargoVersion
         packageVersion = $packageVersion
+        identityMode = $(if ($DevelopmentIdentity) { 'development' } else { 'reserved' })
         packageName = $packageName
         publisher = $publisher
         publisherDisplayName = $publisherDisplayName
@@ -399,7 +406,6 @@ try {
             temporary = $certificateState.generated
             note = 'Build/test signature only. Microsoft Store replaces MSIX/AppX signatures after certification.'
         }
-        requiredEntries = $requiredEntries
     }
 
     $evidencePath = Join-Path $OutputDirectory 'store-build-manifest.json'
@@ -413,7 +419,12 @@ try {
     } | Set-Content -LiteralPath $checksumsPath -Encoding ascii
 
     Write-Host ''
-    Write-Host 'PANOPTICON STORE MSIX READY FOR REVIEW' -ForegroundColor Green
+    if ($DevelopmentIdentity) {
+        Write-Host 'PANOPTICON DEVELOPMENT MSIX BUILT (not submittable)' -ForegroundColor Green
+    }
+    else {
+        Write-Host 'PANOPTICON STORE MSIX READY FOR REVIEW' -ForegroundColor Green
+    }
     Write-Host "Package: $packagePath"
     Write-Host "SHA-256: $($evidence.artifact.sha256)"
     Write-Host "Evidence: $evidencePath"

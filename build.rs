@@ -11,6 +11,14 @@ fn main() {
     // input explicit so switching channels always invalidates Cargo's build
     // fingerprint and cannot reuse the wrong executable.
     println!("cargo:rerun-if-env-changed=PANOPTICON_DISTRIBUTION_CHANNEL");
+    // Keep in step with `app::distribution`: Store builds must not even link the
+    // GitHub release checker.
+    println!("cargo:rustc-check-cfg=cfg(store_channel)");
+    if std::env::var("PANOPTICON_DISTRIBUTION_CHANNEL").is_ok_and(|channel| {
+        channel.eq_ignore_ascii_case("store") || channel.eq_ignore_ascii_case("microsoft-store")
+    }) {
+        println!("cargo:rustc-cfg=store_channel");
+    }
 
     println!("cargo:rerun-if-changed=ui/main.slint");
     println!("cargo:rerun-if-changed=assets/icon.ico");

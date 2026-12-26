@@ -606,6 +606,7 @@ fn en(key: &str) -> &'static str {
         "settings.update_status.up_to_date" => "Up to date ({})",
         "settings.update_status.available" => "New version available ({})",
         "settings.update_status.failed" => "Update check failed",
+        "settings.update_status.store_managed" => "Updates are managed by Microsoft Store",
         "settings.persistence_status.failed" => {
             "Changes are active for this session, but could not be saved. Check the logs and try again."
         }

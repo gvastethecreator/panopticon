@@ -307,7 +307,7 @@ fn handle_kill_process_action(
         return;
     }
 
-    let result = kill_target_process(info.hwnd);
+    let result = kill_target_process(info.hwnd, info.process_id);
     if let Err(error) = &result {
         tracing::warn!(%error, app_id = %info.app_id, "kill process action failed");
     }
@@ -389,7 +389,7 @@ enum KillProcessError {
     UnexpectedWaitStatus(u32),
 }
 
-fn kill_target_process(hwnd: HWND) -> Result<(), KillProcessError> {
+fn kill_target_process(hwnd: HWND, expected_pid: u32) -> Result<(), KillProcessError> {
     use windows::Win32::Foundation::{CloseHandle, WAIT_OBJECT_0, WAIT_TIMEOUT};
     use windows::Win32::System::Threading::{
         OpenProcess, TerminateProcess, WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION,
@@ -411,7 +411,9 @@ fn kill_target_process(hwnd: HWND) -> Result<(), KillProcessError> {
             return Err(KillProcessError::StaleTarget);
         }
     }
-    if pid == 0 {
+    // The confirmation dialog can stay open long enough for the handle to be
+    // destroyed and reused by another process.
+    if pid == 0 || pid != expected_pid {
         return Err(KillProcessError::StaleTarget);
     }
     if pid == std::process::id() {

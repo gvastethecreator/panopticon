@@ -102,6 +102,8 @@ pub(crate) enum PendingAction {
     Tray(TrayAction, Option<POINT>),
     ActivateMainWindow,
     Reposition,
+    /// Explorer restarted and forgot every app-bar registration.
+    RestoreAppbar,
     HideToTray,
     Refresh,
     Exit,
