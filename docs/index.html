@@ -2,29 +2,64 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+  <script>
+    (() => {
+      const key = 'panopticon.language';
+      const robot = /bot|spider|crawl|slurp|bingpreview|facebookexternalhit|lighthouse|preview|scraper/i.test(navigator.userAgent);
+      if (location.protocol !== 'file:' && !robot && document.documentElement.lang === 'en') {
+        try {
+          const saved = localStorage.getItem(key);
+          const preferred = navigator.languages.find(tag => /^(en|es)(-|$)/i.test(tag));
+          if ((saved ?? preferred?.slice(0, 2).toLowerCase()) === 'es') {
+            location.replace('/panopticon/es/' + location.search + location.hash);
+          }
+        } catch { /* Keep both links usable without storage. */ }
+      }
+      document.addEventListener('click', event => {
+        const link = event.target.closest('.site-language a');
+        if (!link) return;
+        link.search = location.search;
+        link.hash = location.hash;
+        try { localStorage.setItem(key, link.hreflang); } catch { /* Follow the link. */ }
+      });
+    })();
+  </script>
+
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Panopticon is a local Windows control room for organizing and activating live DWM window thumbnails." />
-    <link rel="canonical" href="https://gvastethecreator.github.io/panopticon/" />
-    <meta property="og:title" content="Panopticon — One live control room for every open window" />
-    <meta property="og:description" content="Panopticon is a local Windows control room for organizing and activating live DWM window thumbnails." />
-    <meta property="og:url" content="https://gvastethecreator.github.io/panopticon/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Panopticon" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="https://gvastethecreator.github.io/panopticon/assets/og.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:alt" content="Panopticon. Live window layouts with Grid, Bento and Columns shown above their command names." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Panopticon — One live control room for every open window" />
-    <meta name="twitter:description" content="Panopticon is a local Windows control room for organizing and activating live DWM window thumbnails." />
-    <meta name="twitter:image" content="https://gvastethecreator.github.io/panopticon/assets/og.jpg" />
-    <meta name="twitter:image:alt" content="Panopticon. Live window layouts with Grid, Bento and Columns shown above their command names." />
     <meta name="theme-color" content="#0b0b0b" />
     <title>Panopticon — One live control room for every open window</title>
+  <meta name="description" content="Panopticon is a local Windows control room for organizing and activating live DWM window thumbnails.">
+  <link rel="canonical" href="https://gvastethecreator.github.io/panopticon/">
+  <link rel="alternate" hreflang="en" href="https://gvastethecreator.github.io/panopticon/">
+  <link rel="alternate" hreflang="es" href="https://gvastethecreator.github.io/panopticon/es/">
+  <link rel="alternate" hreflang="x-default" href="https://gvastethecreator.github.io/panopticon/">
+  <meta property="og:title" content="Panopticon — One live control room for every open window">
+  <meta property="og:description" content="Panopticon is a local Windows control room for organizing and activating live DWM window thumbnails.">
+  <meta property="og:image" content="https://gvastethecreator.github.io/panopticon/assets/og.jpg">
+  <meta property="og:image:alt" content="Panopticon. Live window layouts with Grid, Bento and Columns shown above their command names.">
+  <meta property="og:url" content="https://gvastethecreator.github.io/panopticon/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Panopticon">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_AR">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Panopticon — One live control room for every open window">
+  <meta name="twitter:description" content="Panopticon is a local Windows control room for organizing and activating live DWM window thumbnails.">
+  <meta name="twitter:image" content="https://gvastethecreator.github.io/panopticon/assets/og.jpg">
+  <meta name="twitter:image:alt" content="Panopticon. Live window layouts with Grid, Bento and Columns shown above their command names.">
+
     <link rel="stylesheet" href="styles.css" />
-  </head>
+  <style>
+    .site-language { display: inline-flex; align-items: center; flex: none; gap: 0; color: inherit; font: 500 11px/1 system-ui, sans-serif; letter-spacing: .04em; }
+    .site-language a[hreflang] { display: grid; place-items: center; min-width: 30px; min-height: 36px; padding: 0; color: inherit; font: inherit; opacity: .68; text-decoration: none; }
+    .site-language a[aria-current], .site-language a:hover, .site-language a:focus-visible { opacity: 1; }
+    .site-language a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+    @media (max-width: 640px) { .site-header { flex-wrap: wrap; gap: 6px; } .site-header nav { gap: 10px; } }
+  </style>
+</head>
   <body>
     <header class="site-header">
       <a class="brand" href="#top" aria-label="Panopticon home"><span aria-hidden="true">◉</span> Panopticon</a>
@@ -33,6 +68,7 @@
         <a href="#proof">Proof</a>
         <a href="https://github.com/gvastethecreator/panopticon">GitHub</a>
       </nav>
+    <span role="navigation" class="site-language" aria-label="Language"><a href="/panopticon/" lang="en" hreflang="en" aria-current="page">EN</a><a href="/panopticon/es/" lang="es" hreflang="es">ES</a></span>
     </header>
 
     <main id="top">
@@ -105,7 +141,7 @@
         <p class="eyebrow">Local by design</p>
         <h2 id="local-title">Your windows do not become somebody else's data.</h2>
         <p>Panopticon uses the Windows compositor, local TOML settings, and bounded diagnostic logs. It has no account, telemetry service, screenshot library, or cloud sync. The only network path is the bounded GitHub release update check.</p>
-        <a href="SECURITY.md">Read the security boundary →</a>
+        <a href="https://github.com/gvastethecreator/panopticon/blob/master/SECURITY.md">Read the security boundary →</a>
       </section>
     </main>
 

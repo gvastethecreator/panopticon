@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+  <script>
+    (() => {
+      const key = 'panopticon.language';
+      const robot = /bot|spider|crawl|slurp|bingpreview|facebookexternalhit|lighthouse|preview|scraper/i.test(navigator.userAgent);
+      if (location.protocol !== 'file:' && !robot && document.documentElement.lang === 'en') {
+        try {
+          const saved = localStorage.getItem(key);
+          const preferred = navigator.languages.find(tag => /^(en|es)(-|$)/i.test(tag));
+          if ((saved ?? preferred?.slice(0, 2).toLowerCase()) === 'es') {
+            location.replace('/panopticon/es/' + location.search + location.hash);
+          }
+        } catch { /* Keep both links usable without storage. */ }
+      }
+      document.addEventListener('click', event => {
+        const link = event.target.closest('.site-language a');
+        if (!link) return;
+        link.search = location.search;
+        link.hash = location.hash;
+        try { localStorage.setItem(key, link.hreflang); } catch { /* Follow the link. */ }
+      });
+    })();
+  </script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0b0b" />
+    <title>Panopticon — Todas tus ventanas en vivo en un panel</title>
+  <meta name="description" content="Organizá, filtrá y activá tus ventanas desde un panel con miniaturas en vivo de DWM en Windows 10 y 11.">
+  <link rel="canonical" href="https://gvastethecreator.github.io/panopticon/es/">
+  <link rel="alternate" hreflang="en" href="https://gvastethecreator.github.io/panopticon/">
+  <link rel="alternate" hreflang="es" href="https://gvastethecreator.github.io/panopticon/es/">
+  <link rel="alternate" hreflang="x-default" href="https://gvastethecreator.github.io/panopticon/">
+  <meta property="og:title" content="Panopticon — Todas tus ventanas en vivo en un panel">
+  <meta property="og:description" content="Organizá, filtrá y activá tus ventanas desde un panel con miniaturas en vivo de DWM en Windows 10 y 11.">
+  <meta property="og:image" content="https://gvastethecreator.github.io/panopticon/assets/og-es.jpg">
+  <meta property="og:image:alt" content="Panopticon. Todo el escritorio de un vistazo, con el emblema de un ojo y datos del panel.">
+  <meta property="og:url" content="https://gvastethecreator.github.io/panopticon/es/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Panopticon">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Panopticon — Todas tus ventanas en vivo en un panel">
+  <meta name="twitter:description" content="Organizá, filtrá y activá tus ventanas desde un panel con miniaturas en vivo de DWM en Windows 10 y 11.">
+  <meta name="twitter:image" content="https://gvastethecreator.github.io/panopticon/assets/og-es.jpg">
+  <meta name="twitter:image:alt" content="Panopticon. Todo el escritorio de un vistazo, con el emblema de un ojo y datos del panel.">
+
+    <link rel="stylesheet" href="../styles.css" />
+  <style>
+    .site-language { display: inline-flex; align-items: center; flex: none; gap: 0; color: inherit; font: 500 11px/1 system-ui, sans-serif; letter-spacing: .04em; }
+    .site-language a[hreflang] { display: grid; place-items: center; min-width: 30px; min-height: 36px; padding: 0; color: inherit; font: inherit; opacity: .68; text-decoration: none; }
+    .site-language a[aria-current], .site-language a:hover, .site-language a:focus-visible { opacity: 1; }
+    .site-language a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+    @media (max-width: 640px) { .site-header { flex-wrap: wrap; gap: 6px; } .site-header nav { gap: 10px; } }
+  </style>
+</head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Inicio de Panopticon"><span aria-hidden="true">◉</span> Panopticon</a>
+      <nav aria-label="Navegación principal">
+        <a href="#layouts">Diseños</a>
+        <a href="#proof">Capturas</a>
+        <a href="https://github.com/gvastethecreator/panopticon">GitHub</a>
+      </nav>
+    <span role="navigation" class="site-language" aria-label="Idioma"><a href="/panopticon/" lang="en" hreflang="en">EN</a><a href="/panopticon/es/" lang="es" hreflang="es" aria-current="page">ES</a></span>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Windows / Rust / DWM en vivo</p>
+          <h1 id="hero-title">Todo el escritorio de un vistazo.</h1>
+          <p class="lede">Panopticon reúne tus ventanas abiertas en un panel con filtros y vistas en vivo. Recorré la cuadrícula, cambiá el diseño, agrupá las ventanas y activá la que necesitás.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/gvastethecreator/panopticon/releases/latest">Descargá la última versión</a>
+            <a class="button" href="../GETTING_STARTED.md">Leé la guía</a>
+          </div>
+        </div>
+        <aside class="watch-card" aria-label="Datos del producto">
+          <div class="eye" aria-hidden="true"><span></span></div>
+          <dl>
+            <div><dt>Diseños</dt><dd>7</dd></div>
+            <div><dt>Datos</dt><dd>Local</dd></div>
+            <div><dt>Idioma de la interfaz</dt><dd>Inglés</dd></div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="proof" id="proof" aria-labelledby="proof-title">
+        <div class="section-heading">
+          <p class="eyebrow">La app en acción</p>
+          <h2 id="proof-title">Miniaturas en vivo.</h2>
+          <p>Panopticon muestra las superficies reales de DWM. Para esta captura filtramos cuatro ventanas de prueba en un entorno aislado.</p>
+        </div>
+        <figure class="hero-shot">
+          <img src="../assets/screenshots/grid-dashboard.webp" width="1600" height="1000" alt="Cuadrícula de Panopticon con cuatro terminales de prueba en vivo" />
+          <figcaption><span>Cuadrícula / 4 visibles</span><span>Panopticon no guarda capturas en caché</span></figcaption>
+        </figure>
+      </section>
+
+      <section class="layout-index" id="layouts" aria-labelledby="layouts-title">
+        <div>
+          <p class="eyebrow">Cambiá la distribución</p>
+          <h2 id="layouts-title">Siete diseños en una fila de teclas.</h2>
+        </div>
+        <ol aria-label="Diseños disponibles">
+          <li><span>1</span>Cuadrícula</li>
+          <li><span>2</span>Mosaico</li>
+          <li><span>3</span>Bento</li>
+          <li><span>4</span>Fibonacci</li>
+          <li><span>5</span>Columnas</li>
+          <li><span>6</span>Fila</li>
+          <li><span>7</span>Columna</li>
+        </ol>
+      </section>
+
+      <section class="feature-grid" aria-label="Funciones">
+        <article><p class="number">01</p><h2>Filtrá lo que ves</h2><p>Elegí qué mostrar por monitor, aplicación, etiqueta o grupo. Ocultá una ventana sin cerrarla.</p></article>
+        <article class="accent"><p class="number">02</p><h2>Guardá tus reglas</h2><p>Guardá en TOML la visibilidad, las proporciones, el color, las etiquetas, la posición y el modo de actualización de cada app.</p></article>
+        <article><p class="number">03</p><h2>Todo a una tecla</h2><p>Abrí la paleta de comandos, recorré los diseños, actualizá las vistas o abrí Panopticon con atajos configurables.</p></article>
+      </section>
+
+      <section class="split-proof" aria-labelledby="controls-title">
+        <div class="section-heading compact">
+          <p class="eyebrow">Controles</p>
+          <h2 id="controls-title">Ajustes claros y comandos con buscador.</h2>
+        </div>
+        <div class="shots">
+          <figure><img src="../assets/screenshots/settings-english.webp" width="1600" height="1000" alt="Ajustes de comportamiento y pantalla de Panopticon en inglés" /><figcaption>Ajustes / Solo en inglés</figcaption></figure>
+          <figure><img src="../assets/screenshots/command-palette.webp" width="1600" height="1000" alt="Paleta de comandos con las opciones de diseño" /><figcaption>Paleta de comandos / Atajos de teclado</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="local-note" aria-labelledby="local-title">
+        <p class="eyebrow">Funciona en tu PC</p>
+        <h2 id="local-title">Lo que ves en tus ventanas queda en tu equipo.</h2>
+        <p>Panopticon usa el compositor de Windows, ajustes TOML locales y registros de diagnóstico limitados. Funciona sin cuenta, telemetría, biblioteca de capturas ni sincronización en la nube. Solo se conecta para consultar si hay una versión nueva en GitHub.</p>
+        <a href="https://github.com/gvastethecreator/panopticon/blob/master/SECURITY.md">Leé cómo protege tus datos →</a>
+      </section>
+    </main>
+
+    <footer>
+      <p>Hecho para Windows por <a href="https://github.com/gvastethecreator">gvastethecreator</a>.</p>
+      <p><a href="https://github.com/sponsors/gvastethecreator">GitHub Sponsors</a> · <a href="https://ko-fi.com/gvaste">Ko-fi</a></p>
+    </footer>
+  </body>
+</html>
