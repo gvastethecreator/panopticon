@@ -71,7 +71,8 @@ pub(crate) fn reposition_appbar(state: &mut AppState) {
         .unwrap_or(match edge {
             DockEdge::Left | DockEdge::Right => 300,
             DockEdge::Top | DockEdge::Bottom => 200,
-        }) as i32;
+        });
+    let thickness = clamp_dock_thickness(thickness, edge, monitor_rect);
 
     let mut abd = APPBARDATA {
         cbSize: mem::size_of::<APPBARDATA>() as u32,
@@ -103,6 +104,17 @@ pub(crate) fn reposition_appbar(state: &mut AppState) {
             SWP_NOACTIVATE,
         );
     }
+}
+
+/// Keep a saved or hand-edited thickness from covering the whole monitor, for
+/// example after moving to a smaller or rotated display.
+fn clamp_dock_thickness(requested: u32, edge: DockEdge, monitor: RECT) -> i32 {
+    let extent = match edge {
+        DockEdge::Left | DockEdge::Right => monitor.right.saturating_sub(monitor.left),
+        DockEdge::Top | DockEdge::Bottom => monitor.bottom.saturating_sub(monitor.top),
+    };
+    let limit = (extent.max(0) / 5 * 4).max(1);
+    i32::try_from(requested).map_or(limit, |value| value.min(limit))
 }
 
 pub(crate) fn restore_floating_style(hwnd: HWND) {
@@ -364,5 +376,26 @@ const fn dock_edge_to_abe(edge: DockEdge) -> u32 {
         DockEdge::Right => ABE_RIGHT,
         DockEdge::Top => ABE_TOP,
         DockEdge::Bottom => ABE_BOTTOM,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::clamp_dock_thickness;
+    use panopticon::settings::DockEdge;
+    use windows::Win32::Foundation::RECT;
+
+    #[test]
+    fn dock_thickness_never_consumes_the_monitor() {
+        let monitor = RECT {
+            left: -1_920,
+            top: 0,
+            right: 0,
+            bottom: 1_080,
+        };
+
+        assert_eq!(clamp_dock_thickness(300, DockEdge::Left, monitor), 300);
+        assert_eq!(clamp_dock_thickness(5_000, DockEdge::Right, monitor), 1_536);
+        assert_eq!(clamp_dock_thickness(u32::MAX, DockEdge::Top, monitor), 864);
     }
 }

@@ -22,6 +22,11 @@ $buildAssetsPath = Join-Path $repoRoot 'scripts\Build-StoreAssets.ps1'
 $buildPackagePath = Join-Path $repoRoot 'scripts\Build-StoreMsix.ps1'
 $setIdentityPath = Join-Path $repoRoot 'scripts\Set-StoreIdentity.ps1'
 $iconSourcePath = Join-Path $repoRoot 'assets\icon-xl.png'
+$versionScriptPath = Join-Path $PSScriptRoot 'StoreVersion.ps1'
+$inspectScriptPath = Join-Path $PSScriptRoot 'Test-MsixPackage.ps1'
+$storeUpdaterPath = Join-Path $repoRoot 'src\app\updates_store.rs'
+$startupPath = Join-Path $repoRoot 'src\app\startup.rs'
+. $versionScriptPath
 
 $checks = [System.Collections.Generic.List[object]]::new()
 $errors = [System.Collections.Generic.List[string]]::new()
@@ -80,7 +85,11 @@ $requiredFiles = @(
     $runtimeSupportPath,
     $buildAssetsPath,
     $setIdentityPath,
-    $iconSourcePath
+    $iconSourcePath,
+    $versionScriptPath,
+    $inspectScriptPath,
+    $storeUpdaterPath,
+    $startupPath
 )
 
 foreach ($requiredFile in $requiredFiles) {
@@ -134,9 +143,10 @@ if ($applicationNode) {
     Test-ExactText -Name 'Trust level' -Actual $applicationNode.GetAttribute('TrustLevel', 'http://schemas.microsoft.com/appx/manifest/uap/windows10/10') -Expected 'mediumIL'
 }
 
-foreach ($language in @('en-US', 'es-ES')) {
-    Add-Check -Name "Resource language $language" -Passed ($resources -contains $language) -Details "declared languages: $($resources -join ', ')"
-}
+Add-Check -Name 'English-only resources' -Passed (($resources -join ',') -ceq 'en-US') -Details "the UI ships only English; declared languages: $($resources -join ', ')"
+
+$startupText = Get-Content -LiteralPath $startupPath -Raw
+Add-Check -Name 'Startup task id matches the app' -Passed ($templateText.IndexOf('TaskId="PanopticonStartup"', [StringComparison]::Ordinal) -ge 0 -and $startupText.IndexOf('"PanopticonStartup"', [StringComparison]::Ordinal) -ge 0) -Details 'manifest and startup.rs must use the same StartupTask id'
 
 foreach ($placeholder in @('__PACKAGE_NAME__', '__PUBLISHER__', '__PACKAGE_VERSION__', '__PUBLISHER_DISPLAY_NAME__')) {
     Add-Check -Name "Manifest placeholder $placeholder" -Passed ($templateText.IndexOf($placeholder, [StringComparison]::Ordinal) -ge 0) -Details 'all identity placeholders must remain available for deterministic rendering'
@@ -179,11 +189,21 @@ if ($cargoText -match '(?m)^version\s*=\s*"(?<version>\d+\.\d+\.\d+)"') {
     $cargoVersion = $Matches.version
 }
 Add-Check -Name 'Cargo semantic version' -Passed ($null -ne $cargoVersion) -Details "could not parse major.minor.patch from Cargo.toml"
+foreach ($case in @(
+    @{ Cargo = '0.1.23'; Msix = '1.1.23.0' },
+    @{ Cargo = '0.2.0'; Msix = '1.2.0.0' },
+    @{ Cargo = '1.0.0'; Msix = '2.0.0.0' }
+)) {
+    Test-ExactText -Name "MSIX version mapping for $($case.Cargo)" -Actual (ConvertTo-MsixVersion -CargoVersion $case.Cargo) -Expected $case.Msix
+}
 
 $distributionText = Get-Content -LiteralPath $distributionPath -Raw
 $runtimeText = Get-Content -LiteralPath $runtimeSupportPath -Raw
 Add-Check -Name 'Store distribution aliases' -Passed ($distributionText.IndexOf('updates_managed_by_store', [StringComparison]::Ordinal) -ge 0 -and $distributionText.IndexOf('microsoft-store', [StringComparison]::OrdinalIgnoreCase) -ge 0) -Details 'compile-time distribution policy must recognize Store builds'
 Add-Check -Name 'Runtime Store update guard' -Passed ($runtimeText.IndexOf('updates_managed_by_store()', [StringComparison]::Ordinal) -ge 0 -and $runtimeText.IndexOf('skipped GitHub release check', [StringComparison]::Ordinal) -ge 0) -Details 'runtime update request must short-circuit for Store builds'
+
+$storeUpdaterText = Get-Content -LiteralPath $storeUpdaterPath -Raw
+Add-Check -Name 'Store build excludes the release checker' -Passed ($storeUpdaterText.IndexOf('api.github.com', [StringComparison]::OrdinalIgnoreCase) -lt 0 -and $storeUpdaterText.IndexOf('WinHttp', [StringComparison]::OrdinalIgnoreCase) -lt 0) -Details 'updates_store.rs must stay free of networking'
 
 $result = [ordered]@{
     schema = 'panopticon.store-readiness.v1'
@@ -191,7 +211,7 @@ $result = [ordered]@{
     repository = 'gvastethecreator/panopticon'
     reservationStatus = $status
     cargoVersion = $cargoVersion
-    expectedMsixVersion = $(if ($cargoVersion) { "$cargoVersion.0" } else { $null })
+    expectedMsixVersion = $(if ($cargoVersion) { ConvertTo-MsixVersion -CargoVersion $cargoVersion } else { $null })
     passed = $errors.Count -eq 0
     warnings = $warnings
     checks = $checks
@@ -224,3 +244,5 @@ Write-Host ''
 Write-Host "STORE READINESS PASSED ($($checks.Count) checks)" -ForegroundColor Green
 Write-Host "Reservation status: $status"
 Write-Host "Cargo version: $cargoVersion"
+# Callers check $LASTEXITCODE, which StrictMode leaves unset without this.
+exit 0

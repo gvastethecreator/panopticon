@@ -118,7 +118,10 @@ unsafe extern "system" fn subclass_proc(
 
 fn apply_native_event(hwnd: HWND, wparam: WPARAM, lparam: LPARAM, event: NativeEvent) {
     match event {
-        NativeEvent::TaskbarCreated => readd_tray_icon(),
+        NativeEvent::TaskbarCreated => {
+            readd_tray_icon();
+            queue_action(PendingAction::RestoreAppbar);
+        }
         NativeEvent::TrayIcon { mouse_msg } => handle_tray_subclass(hwnd, mouse_msg, lparam),
         NativeEvent::ActivateHotkey => queue_action(PendingAction::ActivateMainWindow),
         NativeEvent::OpenAboutHotkey => {
@@ -337,7 +340,10 @@ fn toggle_toolbar_from_alt_hotkey() {
                 return;
             };
             {
-                let mut guard = state.borrow_mut();
+                // A window procedure can run while the state is already borrowed.
+                let Ok(mut guard) = state.try_borrow_mut() else {
+                    return;
+                };
                 if !guard.settings.shortcuts.alt_toggles_toolbar {
                     return;
                 }

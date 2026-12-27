@@ -46,6 +46,14 @@ Panopticon stores application configuration locally. Depending on enabled featur
 
 Configuration is stored in local TOML files under the user's Windows profile. Panopticon does not require an account.
 
+Panopticon writes only the following outside its installation folder:
+
+- settings, workspaces, their lock files, and backups of unreadable settings files under `%APPDATA%\Panopticon` (Windows redirects this folder for the Store build);
+- daily logs, removed after 30 days, under `%TEMP%\panopticon\logs`;
+- only while "Run at startup" is on: a `Panopticon` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (direct build) or the Windows startup task of the package (Store build).
+
+Turn "Run at startup" off in Settings to remove the startup registration. The direct uninstaller also removes it, together with the settings and logs.
+
 Because window titles, application names, workspace names, tags, and file paths can contain personal or confidential information, users should review settings, logs, and screenshots before sharing them.
 
 ## 4. Network activity
@@ -171,6 +179,14 @@ Panopticon guarda configuración local. Según las funciones habilitadas, puede 
 - logs para diagnosticar inicio, persistencia, DWM, shell o comprobación de updates.
 
 La configuración se guarda en archivos TOML locales dentro del perfil de Windows. Panopticon no requiere una cuenta.
+
+Fuera de su carpeta de instalación, Panopticon escribe únicamente:
+
+- ajustes, workspaces, sus archivos de bloqueo y copias de seguridad de configuraciones ilegibles en `%APPDATA%\Panopticon` (Windows redirige esta carpeta en la versión de Store);
+- logs diarios, eliminados a los 30 días, en `%TEMP%\panopticon\logs`;
+- solo con "Run at startup" activado: un valor `Panopticon` en `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (versión directa) o la tarea de inicio del paquete (versión de Store).
+
+Desactiva "Run at startup" en Settings para quitar el registro de inicio. El desinstalador de la versión directa también lo elimina, junto con los ajustes y logs.
 
 Los títulos, aplicaciones, workspaces, tags y rutas pueden contener información personal o confidencial. Deben revisarse antes de compartir configuraciones, logs o capturas.
 

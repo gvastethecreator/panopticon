@@ -8,7 +8,23 @@ All notable changes to this project will be documented in this file.
 
 - Pinned Rust 1.100.1 and raised the package MSRV to 1.95, the floor required by Slint 1.19.1.
 - Updated Slint from 1.17.1 to 1.19.1. The UI stays on Slint language edition 1.18 so `if` and `for` keep the previous layout sizing. Scroll surfaces now set `content-width`, `content-height`, `content-x`, and `content-y` instead of the deprecated `viewport-*` aliases.
+- Store packaging now maps Cargo `major.minor.patch` to MSIX `(major+1).minor.patch.0` (0.1.23 becomes 1.1.23.0), because Partner Center rejects versions that start with 0.
+- Store builds compile out the GitHub release checker, use the package startup task for "Run at startup", and declare English resources only, with unplated taskbar icons.
+- Pull request CI builds, inspects, and registers an MSIX with a non-production identity, and compiles the Inno installer.
+- Updated yanked `serde` and `owned_ttf_parser` releases.
 - Updated direct crates to `windows` 0.101.0, `rfd` 0.18.0, `toml` 1.2.3, `thiserror` 2.0.21, `anyhow` 1.0.105, and `serde_json` 1.0.157. Slint's Skia, winit, and AccessKit stack still links `windows` 0.62.2.
+
+### Fixed
+
+- The first launch no longer deletes the startup entry created by the installer, and a second workspace no longer removes another workspace's entry.
+- Resizing layouts with many windows, or with damaged saved ratios, no longer crashes.
+- An unreadable settings file is backed up before a save replaces it.
+- "Kill process" refuses a window handle that now belongs to another process.
+- A hung application can no longer freeze the dashboard while its icon is read.
+- The app bar is registered again after Explorer restarts.
+- Saved window sizes and dock thickness are limited to the available screen space.
+- The uninstaller waits for Panopticon to exit, removes its startup entry, and removes its logs from `%TEMP%`.
+- CI installs `cargo-audit` again, and Pages deployments tolerate the artifact listing delay.
 
 ## [0.1.23] - 2026-08-14
 

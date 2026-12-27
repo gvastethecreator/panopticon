@@ -2,12 +2,14 @@ use anyhow::{anyhow, Result};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateIconFromResourceEx, DestroyIcon, GetClassLongPtrW, LoadIconW, SendMessageW, GCLP_HICON,
-    GCLP_HICONSM, HICON, ICON_BIG, ICON_SMALL, ICON_SMALL2, IDI_APPLICATION, IMAGE_FLAGS,
-    WM_GETICON, WM_SETICON,
+    CreateIconFromResourceEx, DestroyIcon, GetClassLongPtrW, LoadIconW, SendMessageTimeoutW,
+    SendMessageW, GCLP_HICON, GCLP_HICONSM, HICON, ICON_BIG, ICON_SMALL, ICON_SMALL2,
+    IDI_APPLICATION, IMAGE_FLAGS, SMTO_ABORTIFHUNG, WM_GETICON, WM_SETICON,
 };
 
 use crate::app::menu_utils::encode_wide;
+
+const ICON_QUERY_TIMEOUT_MS: u32 = 100;
 
 /// Application icon handles used by the Win32 window class and the tray icon.
 pub struct AppIcons {
@@ -140,14 +142,22 @@ pub fn resolve_window_icon_sized(hwnd: HWND, prefer_large: bool) -> Option<HICON
         };
 
         for icon_type in icon_order {
-            let icon = SendMessageW(
+            // Another process answers this message, so never block on a hung one.
+            let mut icon = 0_usize;
+            let delivered = SendMessageTimeoutW(
                 hwnd,
                 WM_GETICON,
-                Some(WPARAM(icon_type as usize)),
-                Some(LPARAM(0)),
+                WPARAM(icon_type as usize),
+                LPARAM(0),
+                SMTO_ABORTIFHUNG,
+                ICON_QUERY_TIMEOUT_MS,
+                Some(&raw mut icon),
             );
-            if icon.0 != 0 {
-                return Some(HICON(icon.0 as *mut _));
+            if delivered.0 == 0 {
+                break;
+            }
+            if icon != 0 {
+                return Some(HICON(icon as *mut _));
             }
         }
 

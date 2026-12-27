@@ -2,38 +2,9 @@ name: Store readiness
 
 on:
   pull_request:
-    paths:
-      - '.github/workflows/store-readiness.yml'
-      - 'PRIVACY.md'
-      - 'docs/store/**'
-      - 'packaging/msix/**'
-      - 'scripts/Build-StoreAssets.ps1'
-      - 'scripts/Build-StoreMsix.ps1'
-      - 'scripts/Set-StoreIdentity.ps1'
-      - 'scripts/Test-StoreReadiness.ps1'
-      - 'src/app/distribution.rs'
-      - 'src/app/mod.rs'
-      - 'src/app/runtime_support.rs'
-      - 'build.rs'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
+    branches: [main, master]
   push:
-    branches: [master]
-    paths:
-      - '.github/workflows/store-readiness.yml'
-      - 'PRIVACY.md'
-      - 'docs/store/**'
-      - 'packaging/msix/**'
-      - 'scripts/Build-StoreAssets.ps1'
-      - 'scripts/Build-StoreMsix.ps1'
-      - 'scripts/Set-StoreIdentity.ps1'
-      - 'scripts/Test-StoreReadiness.ps1'
-      - 'src/app/distribution.rs'
-      - 'src/app/mod.rs'
-      - 'src/app/runtime_support.rs'
-      - 'build.rs'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -65,11 +36,12 @@ jobs:
           if-no-files-found: error
 
   build-store-msix:
-    name: Build x64 Store MSIX candidate
-    if: github.event_name == 'workflow_dispatch'
+    name: Build and inspect x64 Store MSIX
     needs: validate
     runs-on: windows-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
+    env:
+      CARGO_INCREMENTAL: "0"
 
     steps:
       - name: Checkout
@@ -84,18 +56,34 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       - name: Install cargo-audit
-        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
           tool: cargo-audit
 
-      - name: Build Store MSIX candidate
+      # Pull requests always package with the non-production identity. A manual
+      # run produces the submission candidate once Partner Center reserved one.
+      - name: Build Store-channel MSIX
         shell: pwsh
-        run: .\scripts\Build-StoreMsix.ps1
+        run: |
+          $identity = Get-Content -Raw packaging\msix\store-identity.json | ConvertFrom-Json
+          $development = -not ('${{ github.event_name }}' -eq 'workflow_dispatch' -and $identity.reservationStatus -eq 'reserved')
+          .\scripts\Build-StoreMsix.ps1 -DevelopmentIdentity:$development
+
+      - name: Verify Windows accepts the package
+        shell: pwsh
+        run: |
+          reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f
+          . .\scripts\StoreVersion.ps1
+          $version = ConvertTo-MsixVersion (Get-CargoPackageVersion Cargo.toml)
+          $package = (Get-ChildItem artifacts\store\*x64\*.msix | Select-Object -First 1).FullName
+          $makeAppx = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" |
+              Sort-Object { [version] $_.Directory.Parent.Name } | Select-Object -Last 1).FullName
+          .\scripts\Test-MsixPackage.ps1 -PackagePath $package -ExpectedVersion $version -MakeAppxPath $makeAppx -Register
 
       - name: Upload Store review bundle
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Panopticon-store-x64-${{ github.sha }}
-          path: artifacts/store/x64/*
+          path: artifacts/store/*x64/*
           if-no-files-found: error
           retention-days: 14

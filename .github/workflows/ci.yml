@@ -47,11 +47,27 @@ jobs:
       - name: Build release
         run: cargo build --release --locked
 
+      # Positive control for the Store package inspection, which asserts that the
+      # same endpoint is absent from the Store-channel executable.
+      - name: Check the direct build keeps its update endpoint
+        shell: pwsh
+        run: |
+          $binary = [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes("$PWD\target\release\panopticon.exe"))
+          if (-not $binary.Contains('api.github.com')) { throw 'Direct build lost the update endpoint.' }
+
+      - name: Compile the installer
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          . .\scripts\StoreVersion.ps1
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$(Get-CargoPackageVersion Cargo.toml)" installer\panopticon.iss
+          if ($LASTEXITCODE -ne 0) { throw 'ISCC failed.' }
+
       - name: Build docs
         run: cargo doc --no-deps --locked
 
       - name: Install cargo-audit
-        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
           tool: cargo-audit
 

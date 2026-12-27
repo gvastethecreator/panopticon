@@ -269,6 +269,14 @@ fn handle_pending_action(state: &Rc<RefCell<AppState>>, win: &MainWindow, action
                 }
             }
         }
+        PendingAction::RestoreAppbar => {
+            if let Ok(mut state_ref) = state.try_borrow_mut() {
+                if state_ref.shell.is_appbar {
+                    state_ref.shell.is_appbar = super::dock::register_appbar(state_ref.shell.hwnd);
+                    super::dock::reposition_appbar(&mut state_ref);
+                }
+            }
+        }
         PendingAction::HideToTray => {
             super::dwm::release_all_thumbnails(state);
             win.hide().ok();

@@ -17,6 +17,7 @@ use crate::app::dock::{
 use crate::app::global_hotkey;
 use crate::app::model_sync::recompute_and_update_ui;
 use crate::app::native_runtime::apply_configured_main_window_size;
+use crate::app::runtime_support::update_settings;
 use crate::app::startup;
 use crate::app::theme_ui::apply_main_window_theme_snapshot;
 use crate::app::ui_translations::populate_tr_global;
@@ -337,7 +338,12 @@ pub(crate) fn load_workspace_into_current_instance(
         )
     };
 
-    startup::sync_run_at_startup(settings_snapshot.run_at_startup, workspace_name.as_deref());
+    if let Some(value) = startup::reconcile_run_at_startup(
+        settings_snapshot.run_at_startup,
+        workspace_name.as_deref(),
+    ) {
+        update_settings(state, |settings| settings.run_at_startup = value);
+    }
     global_hotkey::sync_activate_hotkey(hwnd, &settings_snapshot);
     apply_window_appearance(hwnd, &settings_snapshot);
 

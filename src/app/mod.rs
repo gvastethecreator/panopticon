@@ -40,6 +40,7 @@ pub mod tray;
 pub mod tray_actions;
 pub mod ui_callbacks;
 pub mod ui_translations;
+#[cfg_attr(store_channel, path = "updates_store.rs")]
 pub mod updates;
 pub mod viewport_manager;
 pub mod window_catalog;

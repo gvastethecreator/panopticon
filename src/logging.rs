@@ -91,8 +91,8 @@ fn prune_expired_logs(log_dir: &Path, now: SystemTime) -> std::io::Result<LogRet
         let is_expired = now
             .duration_since(modified)
             .is_ok_and(|age| age > LOG_RETENTION);
-        if is_expired {
-            std::fs::remove_file(entry.path())?;
+        // A log another instance still has open is skipped, not fatal.
+        if is_expired && std::fs::remove_file(entry.path()).is_ok() {
             summary.removed += 1;
         } else {
             summary.kept += 1;

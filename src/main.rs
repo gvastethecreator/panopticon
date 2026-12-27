@@ -32,6 +32,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use windows::core::w;
 
+use windows::Win32::System::Threading::CreateMutexW;
 use windows::Win32::UI::HiDpi::{
     SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
 };
@@ -104,11 +105,21 @@ fn main() -> ExitCode {
     ExitCode::SUCCESS
 }
 
+/// The uninstaller checks this name so it never deletes files in use.
+fn hold_running_instance_mutex() {
+    // SAFETY: static NUL-terminated name. The handle is deliberately never
+    // closed, so Windows releases the mutex when the process exits.
+    if let Err(error) = unsafe { CreateMutexW(None, false, w!("PanopticonRunning")) } {
+        tracing::warn!(%error, "failed to create the running-instance mutex");
+    }
+}
+
 fn run_app(workspace: Option<String>) {
     let _log_guard = panopticon::logging::init().ok();
     select_text_friendly_renderer();
 
     tracing::info!(workspace = ?workspace, "Panopticon starting (Slint UI)");
+    hold_running_instance_mutex();
 
     // SAFETY: FFI call with no preconditions; failure is non-fatal.
     unsafe {
@@ -134,11 +145,18 @@ fn run_app(workspace: Option<String>) {
             AppIcons::fallback_system()
         }),
     };
-    let settings = AppSettings::load_or_default(workspace.as_deref()).unwrap_or_else(|error| {
+    let mut settings = AppSettings::load_or_default(workspace.as_deref()).unwrap_or_else(|error| {
         tracing::error!(%error, "settings load failed; using defaults");
         AppSettings::default()
     });
-    app::startup::sync_run_at_startup(settings.run_at_startup, workspace.as_deref());
+    if let Some(value) =
+        app::startup::reconcile_run_at_startup(settings.run_at_startup, workspace.as_deref())
+    {
+        settings.run_at_startup = value;
+        if let Err(error) = settings.save(workspace.as_deref()) {
+            tracing::warn!(%error, "failed to persist the registered startup state");
+        }
+    }
     panopticon::i18n::init(settings.language);
     app::workspace::ensure_default_workspaces_exist(&settings);
 

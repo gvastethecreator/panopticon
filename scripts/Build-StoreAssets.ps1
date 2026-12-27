@@ -95,6 +95,14 @@ try {
         @{ Name = 'SplashScreen.png'; Width = 620; Height = 300; ContentWidth = 192; ContentHeight = 192 }
     )
 
+    # Unplated variants keep the taskbar and Start list from drawing the icon on
+    # an accent-colored plate.
+    foreach ($size in @(16, 24, 32, 48, 256)) {
+        foreach ($form in @('', '_altform-unplated', '_altform-lightunplated')) {
+            $definitions += @{ Name = "Square44x44Logo.targetsize-$size$form.png"; Width = $size; Height = $size; ContentWidth = $size; ContentHeight = $size }
+        }
+    }
+
     foreach ($definition in $definitions) {
         $assetPath = Join-Path $OutputDirectory $definition.Name
         Write-PngAsset `

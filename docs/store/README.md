@@ -96,6 +96,14 @@ Build the x64 Store candidate:
 .\scripts\Build-StoreMsix.ps1
 ```
 
+Before the identity is reserved, build and inspect a package with the non-production identity from `store-identity.json`. It is written to `artifacts\store\dev-x64` and must never be uploaded:
+
+```powershell
+.\scripts\Build-StoreMsix.ps1 -DevelopmentIdentity
+```
+
+Every build unpacks the result with `scripts/Test-MsixPackage.ps1`, which checks the version, capabilities, device family, icons, startup task, file list, and that the executable references neither the GitHub API nor WinHTTP. Pull request CI runs the development build and also registers the unpacked layout with Windows.
+
 The build output is written under:
 
 ```text
@@ -193,11 +201,14 @@ Cargo uses SemVer:
 0.1.23
 ```
 
-MSIX uses four numeric components:
+MSIX uses four numeric components. Partner Center rejects a first component of `0` and reserves the fourth, so `scripts/StoreVersion.ps1` maps Cargo `major.minor.patch` to `(major + 1).minor.patch.0`:
 
 ```text
-0.1.23.0
+Cargo 0.1.23  ->  MSIX 1.1.23.0
+Cargo 1.0.0   ->  MSIX 2.0.0.0
 ```
+
+The app UI, `panopticon.exe`, and the Inno installer keep the Cargo version.
 
 Rules:
 
@@ -227,6 +238,10 @@ update status = current version / Store-managed
 ```
 
 Release validation must inspect runtime logs or network behavior to prove the Store binary skips the GitHub endpoint.
+
+## Run at startup
+
+Registry writes from a packaged app are virtualized, so the Store build does not use the `Run` key. It toggles the `PanopticonStartup` task declared in the manifest, which is disabled until the user opts in and launches the default workspace. If the user disables it in Task Manager or Windows Settings, the in-app toggle turns off at the next launch and only Windows Settings can enable it again.
 
 ## Lifecycle and desktop qualification
 
